@@ -1,77 +1,41 @@
-# EasyPay — Agent Notes
+# EasyPay
 
-Single-module Android wallet demo (`:app`, package `com.sethy.easypay`). Kotlin + Jetpack Compose + Hilt.
+Single-module Android wallet demo (`:app`, `com.sethy.easypay`) using Kotlin, Jetpack Compose, and Hilt.
 
-> README framing is roughly right. Untracked docs worth knowing about: `BRIDGE_AUTH.md` (WebView ↔ glitch bridge), `MOBILE-BA-MIGRATION-PLAN.md` (better-auth migration history). Trust the codebase when docs disagree.
+## Working in this repo
 
-## Build & verify
+- Keep responses concise and lead with the result.
+- Before the first edit to a file each turn, read only the target lines. Treat the current file as authoritative and preserve user changes and adjacent code.
+- Use clear names. Add comments only for non-obvious constraints or reasoning. Link the issue for workarounds and edit comments only where you change code.
+- Keep commit messages free of author trailers, including `Co-authored-by` and `Signed-off-by`. Keep `AGENTS.md` tracked even though it is ignored.
 
-```bash
-./gradlew app:build              # assemble + unit tests
-./gradlew app:testDebugUnitTest  # unit tests only
-./gradlew app:lint               # lint
-./gradlew app:installDebug       # install debug APK to connected device/emulator
+## Build and test
 
-# Single test class or method:
-./gradlew app:testDebugUnitTest --tests "com.sethy.easypay.ui.viewmodel.AuthViewModelTest"
-./gradlew app:testDebugUnitTest --tests "*AuthViewModelTest.login_*"
+Set `sdk.dir` in the ignored `local.properties` to your Android SDK. The app uses Android API 36 for compile, target, and minimum SDK. Check dependency requirements before lowering the minimum.
+
+```sh
+./gradlew app:build
+./gradlew app:lint
+./gradlew app:installDebug
+./gradlew app:testDebugUnitTest
+./gradlew app:testDebugUnitTest --tests '*AuthViewModelTest.login_*'
 ```
 
-`local.properties` (gitignored) must contain `sdk.dir=...` — the build fails without an Android SDK on this machine.
+- Put dependency versions and aliases in `gradle/libs.versions.toml`. Use existing plugin aliases and the Compose BOM. The serialization plugin version is pinned in `app/build.gradle.kts`.
+- Keep JVM tests in `app/src/test/java/` independent of devices and live services. Use JUnit 4, `runTest`, Turbine, and Mockito-Kotlin. Name test methods in snake_case and mock ViewModel dependencies.
+- For tests that launch work in `viewModelScope`, install a test main dispatcher in `@Before` and reset it in `@After`. See `ProfileViewModelTest` and `AppSessionViewModelTest`.
+- In `BaseRepository` tests that collect session expiry, launch the collector and call `advanceUntilIdle()` before invoking the repository. The notifier has zero replay, so the collector must already be subscribed.
 
-## Architecture
+## Where to work
 
-- **Entry**: `MainActivity.kt` → `AuthGate()` → `EasyPayNavGraph()` (`navigation/EasyPayNavGraph.kt`).
-- **DI**: Hilt. `EasyPayApp` is `@HiltAndroidApp`; screens get ViewModels via `hiltViewModel()`. Modules live in `di/`.
-- **State**: one ViewModel per screen with a sealed `UiState` + `Event` (input) + `Effect` (one-shot) triplet in `ui/state/`.
-- **Networking**: Retrofit + OkHttp + Kotlinx Serialization (not Gson/Moshi). Base URL `http://10.0.2.2:8080/api/` (emulator localhost) in `data/api/ApiProvider.kt`.
-- **Data sources**: `Remote*DataSource` vs `Mock*DataSource` swapped in `di/DataSourceModule.kt` based on `BuildConfig.USE_MOCK_DATA` — `true` for `debug`, `false` for `release`. Mock fixtures are JSON in `app/src/main/assets/data/`.
-- **Auth storage**: `androidx.security:security-crypto` via `data/local/AuthTokenManager.kt` (EncryptedSharedPreferences, `auth_prefs` file). Single opaque better-auth session token — no refresh token, no client-side expiry (backend auto-extends via `get-session`).
-- **NetworkModule vs ApiProvider**: prefer the Hilt-injected APIs from `NetworkModule`. `ApiProvider` is a legacy factory kept for compatibility — only `BASE_URL` is still imported elsewhere.
-- **Session-expiry event bus**: `data/auth/AuthSessionNotifier.kt` (singleton `MutableSharedFlow<Unit>`). One writer (`BaseRepository`), one reader (`AppSessionViewModel`).
+- **Screens and navigation** start at `MainActivity.kt`, then `navigation/AuthGate.kt` and `navigation/EasyPayNavGraph.kt`. Use `hiltViewModel()` and follow the screen's `UiState`, `Event`, and `Effect` conventions in `ui/state/`.
+- **Networking** uses Retrofit, OkHttp, and Kotlinx Serialization. Inject APIs through `di/NetworkModule.kt`.
+- **Backend configuration** lives in `app/build.gradle.kts`. Set `USE_MOCK_DATA` for the desired build type. `di/DataSourceModule.kt` selects remote or mock data sources, with JSON fixtures in `app/src/main/assets/data/`. Debug uses the emulator host at `10.0.2.2` for the API and store. Local cleartext exceptions live in `app/src/main/res/xml/network_security_config.xml`.
+- **Store and WebView bridge** start in `ui/screens/bridge/BridgeStoreScreen.kt` and `bridge/StoreEntryBridge.kt`. Check `bridge/BridgeContract.kt`, `bridge/BridgeController.kt`, and the tests under `app/src/test/java/com/sethy/easypay/bridge/` when changing bridge messages or payment callbacks.
 
-## Auth
+## Auth and session
 
-- Better-auth contract: `POST auth/sign-in/email` + `POST auth/sign-up/email` (no body auth), `POST auth/sign-out` (bearer), `GET auth/get-session` (bearer).
-- Single opaque session token in `Authorization: Bearer <token>`, valid 7 days, auto-extended by the backend on every protected call.
-- The mobile **never** computes a refresh — there is no refresh. Silent re-auth probe on app cold start hits `get-session` (`AppSessionViewModel`).
-- `AuthInterceptor.publicPaths` covers the three public endpoints + `auth/get-session` (so the silent probe can run without an Authorization header).
-
-## Session expiry (two paths)
-
-- **Silent (proactive, on cold start)** — `AppSessionViewModel.init` calls `authRepository.refreshSession()` → `GET /api/auth/get-session`. On failure: `tokenManager.clearTokens()` + `isAuthenticated = false` → `AuthGate` routes to Login.
-- **Reactive (mid-session)** — `BaseRepository.safeApiCall` catches an `ApiException(code = "UNAUTHORIZED")` envelope and emits on `AuthSessionNotifier`. `AppSessionViewModel` collects and runs the same `onSessionLost` cleanup.
-
-Notifiers uses `replay = 0, extraBufferCapacity = 1` so a slow subscriber doesn't drop events but a fresh subscriber doesn't replay old ones.
-
-## Mock vs real backend
-
-`BuildConfig.USE_MOCK_DATA` is the toggle — see `app/build.gradle.kts` (debug=true, release=false). **Debug is currently flipped to `false`** for AVD testing against the local backend at `10.0.2.2:8080`. Restore mock-only mode by flipping line 27 back to `"true"` and `./gradlew app:installDebug`.
-
-The `network_security_config.xml` permits cleartext to `10.0.2.2`/`127.0.0.1`/`localhost` only — release builds with HTTPS will need that reconfigured.
-
-## Security Requirements
-
-- **Never log** access tokens, passwords, or session cookies. Strip them from any debug log or test fixture before committing.
-- Passwords are submitted to the server and **never persisted client-side**. Form fields clear after submit completes.
-- The session token lives only inside `EncryptedSharedPreferences` via `AuthTokenManager`. Never `SharedPreferences`, never logcat, never plaintext files.
-- WebView cookies (the bridge flow) are scoped to the glitch host and never persist to the app's local storage.
-
-## Toolchain quirks
-
-- `compileSdk = minSdk = targetSdk = 36`. Don't lower `minSdk` without checking every dependency.
-- AGP 9 syntax in `app/build.gradle.kts`: `compileSdk { version = release(36) }`, not `compileSdk = 36`.
-- Gradle version catalog: `gradle/libs.versions.toml`. Add deps there, not inline. Plugins use `alias(libs.plugins.*)`.
-- `kotlin("plugin.serialization")` is applied directly in `app/build.gradle.kts` (not via catalog) — Kotlin version is pinned inline.
-- Java 11 source/target compatibility.
-- Compose BOM managed in version catalog (`androidx-compose-bom`).
-- `AGENTS.md` is in `.gitignore` but force-tracked (committed in commit `8db184a`). Future edits show up normally; do not `git rm` it.
-
-## Testing
-
-- Unit tests in `app/src/test/java/`. Instrumented tests in `app/src/androidTest/java/` (currently just the boilerplate `ExampleInstrumentedTest`).
-- Stack: JUnit 4 + Turbine + `kotlinx-coroutines-test` (`runTest`) + `mockito-kotlin`. Use `mock()` for use cases / repositories / data sources in ViewModel tests.
-- Test method names use snake_case (`login_email_validation_fires_on_EmailTouched`), not the Kotlin camelCase default.
-- No snapshot tests, no live-network tests, no emulator-required suites. `testDebugUnitTest` is self-contained.
-- **Tests that touch `viewModelScope.launch` must call `Dispatchers.setMain(testDispatcher)` in `@Before` and `Dispatchers.resetMain()` in `@After`** — see `ProfileViewModelTest` / `AppSessionViewModelTest` / `HomeViewModelTest` / `OnboardingViewModelTest`. Without this, `Looper.getMainLooper` throws on `advanceUntilIdle`.
-- **Tests that emit to a `MutableSharedFlow` from `Dispatchers.IO` (e.g. `BaseRepository.safeApiCall`) must call `advanceUntilIdle()` after launching the collector but before triggering the call** — see `BaseRepositoryTest`. `extraBufferCapacity` only buffers for *already-subscribed* slow collectors, not future ones, so an unsubscribed collector loses the emit.
+- Better Auth issues a single opaque session token. Persist it only through `data/local/AuthTokenManager.kt`, backed by `EncryptedSharedPreferences`. Never log tokens, passwords, or session cookies or include real credentials in fixtures. Keep passwords in form state only and clear them after submission.
+- `data/api/AuthInterceptor.kt` skips bearer injection for email sign-in and sign-up. It adds the stored token, when available, to other requests, including sign-out and get-session.
+- On startup, `navigation/AppSessionViewModel.kt` calls `AuthRepository.refreshSession()`, which probes `GET auth/get-session` with the existing session. The backend owns session renewal.
+- During a session, `BaseRepository.safeApiCall` signals an `UNAUTHORIZED` response envelope through `AuthSessionNotifier`. Both a failed startup probe and that signal clear the token and mark the app unauthenticated. `AuthGate` then handles routing.
