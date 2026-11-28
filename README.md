@@ -14,19 +14,22 @@ An Android wallet demo built with **Jetpack Compose** and **Material 3**. See [D
 
 ## Architecture
 
-- **UI**: Jetpack Compose + Navigation Compose
-- **State**: ViewModels with sealed `UiState` / `Event` / `Effect` per screen
+- **UI** uses Jetpack Compose and Navigation Compose. Each feature package contains its screens,
+  ViewModels, and UI contracts.
+- **State** flows from screen ViewModels to composables. Screens send events back to their
+  ViewModels.
 - **DI**: Hilt (`@HiltViewModel`, `@Inject`)
 - **Networking**: Retrofit + OkHttp + Kotlinx Serialization
 - **Auth**: better-auth session token (opaque, 7-day, auto-extended) stored via AndroidX Security Crypto
-- **Mock data**: JSON assets loaded at runtime (toggled via `BuildConfig.USE_MOCK_DATA`)
+- **Mock data**: JSON assets loaded when offline review opens in Debug.
 
 ## Configuration
 
 Production endpoints are wired in via two build-time values:
 
 - `BASE_URL` — `data/api/ApiProvider.kt`, `https://easypay-backend-production-9162.up.railway.app/api/`. Single Kotlin constant; both debug and release hit the same backend.
-- `GLITCH_HOST` — `app/build.gradle.kts`, `https://glitch.sethyrung.com`. Set per buildType (currently identical for debug and release).
+- `GLITCH_HOST` — `app/build.gradle.kts`. Demo and Release use `https://glitch.sethyrung.com`. Debug
+  uses `http://10.0.2.2:3000`.
 
 Cleartext is whitelisted only for `10.0.2.2` / `localhost` / `127.0.0.1` in `res/xml/network_security_config.xml`; production traffic is HTTPS.
 
@@ -39,9 +42,12 @@ Cleartext is whitelisted only for `10.0.2.2` / `localhost` / `127.0.0.1` in `res
 ./gradlew app:installDebug       # install to device/emulator
 ```
 
-### Offline Bridge demo
+### Offline Home review
 
-Run `./gradlew app:installDemo` and open **EasyPay Demo**. Open **Mini Apps** to try the affordable order or the studio bundle that requires a top-up. **Messages** → **Reset demo** restores the starting wallet and activity.
+Run `./gradlew app:installDebug` and choose **Use offline account** on the EasyPay sign-in screen.
+Home uses a seeded wallet that works offline. **Messages** → **Reset offline wallet** restores the
+starting balance and activity. **Settings** → **Log out** returns to sign-in. **Mini Apps** opens
+the hosted Glitch Store and requires internet access.
 
 ## Design System
 
@@ -52,13 +58,12 @@ The app uses a custom design token system (`com.sethy.easypay.design`) built on 
 
 ## Key Files
 
-| Path | Purpose |
-|---|---|
-| `design/` | Design tokens, theme, M3 wrappers, custom composables |
-| `data/` | Models, DTOs, source abstraction, repositories |
-| `domain/usecase/` | Business logic use cases |
-| `di/` | Hilt modules |
-| `navigation/` | Route definitions, NavGraph, AuthGate |
-| `ui/screens/` | Per-screen composables |
-| `ui/viewmodel/` | ViewModels per screen |
-| `ui/state/` | Sealed UiState / Event / Effect per screen |
+| Path              | Purpose                                                             |
+|-------------------|---------------------------------------------------------------------|
+| `design/`         | Design tokens, theme, M3 wrappers, custom composables               |
+| `data/`           | Models, DTOs, source abstraction, repositories                      |
+| `domain/usecase/` | Business logic use cases                                            |
+| `di/`             | Hilt modules                                                        |
+| `navigation/`     | Route definitions, NavGraph, AuthGate                               |
+| `ui/<feature>/`   | Screens, ViewModels, UI contracts, and feature-specific composables |
+| `ui/components/`  | Shared wallet composables                                           |

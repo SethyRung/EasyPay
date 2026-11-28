@@ -11,7 +11,8 @@ Single-module Android wallet demo (`:app`, `com.sethy.easypay`) using Kotlin, Je
 
 ## Build and test
 
-Set `sdk.dir` in the ignored `local.properties` to your Android SDK. The app uses Android API 36 for compile, target, and minimum SDK. Check dependency requirements before lowering the minimum.
+Set `sdk.dir` in the ignored `local.properties` to your Android SDK. See `app/build.gradle.kts` for
+SDK levels and check dependency requirements before lowering the minimum.
 
 ```sh
 ./gradlew app:build
@@ -28,10 +29,20 @@ Set `sdk.dir` in the ignored `local.properties` to your Android SDK. The app use
 
 ## Where to work
 
-- **Screens and navigation** start at `MainActivity.kt`, then `navigation/AuthGate.kt` and `navigation/EasyPayNavGraph.kt`. Use `hiltViewModel()` and follow the screen's `UiState`, `Event`, and `Effect` conventions in `ui/state/`.
+- **Screens** live in `ui/<feature>/` alongside their ViewModels and UI contracts. Keep
+  feature-specific composables there and shared wallet composables in `ui/components/`. Scope
+  `hiltViewModel()` to screen entry points. Mirror feature packages under `app/src/test/java/`.
+- **Navigation** starts at `MainActivity.kt`, then `navigation/AuthGate.kt` and
+  `navigation/EasyPayNavGraph.kt`.
 - **Networking** uses Retrofit, OkHttp, and Kotlinx Serialization. Inject APIs through `di/NetworkModule.kt`.
-- **Backend configuration** lives in `app/build.gradle.kts`. Set `USE_MOCK_DATA` for the desired build type. `di/DataSourceModule.kt` selects remote or mock data sources, with JSON fixtures in `app/src/main/assets/data/`. Debug uses the emulator host at `10.0.2.2` for the API and store. Local cleartext exceptions live in `app/src/main/res/xml/network_security_config.xml`.
-- **Store and WebView bridge** start in `ui/screens/bridge/BridgeStoreScreen.kt` and `bridge/StoreEntryBridge.kt`. Check `bridge/BridgeContract.kt`, `bridge/BridgeController.kt`, and the tests under `app/src/test/java/com/sethy/easypay/bridge/` when changing bridge messages or payment callbacks.
+- **Backend configuration** lives in `app/build.gradle.kts`. Debug uses `10.0.2.2` for the API and
+  store. `di/DataSourceModule.kt` selects mock wallet data during offline review. Review profile
+  fixtures live in `app/src/debug/assets/data/`. Local cleartext exceptions live in
+  `app/src/main/res/xml/network_security_config.xml`.
+- **Store and WebView bridge** start in `ui/bridge/BridgeStoreScreen.kt` and
+  `bridge/StoreEntryBridge.kt`. Check `bridge/BridgeContract.kt`, `bridge/BridgeController.kt`, and
+  the tests under `app/src/test/java/com/sethy/easypay/bridge/` when changing bridge messages or
+  payment callbacks.
 
 ## Auth and session
 
