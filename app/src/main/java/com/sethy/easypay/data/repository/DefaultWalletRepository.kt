@@ -8,13 +8,16 @@ import com.sethy.easypay.data.source.TopUp
 import com.sethy.easypay.data.source.WalletDataSource
 import java.util.UUID
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 @Singleton
 class DefaultWalletRepository @Inject constructor(
-    private val walletDataSource: WalletDataSource,
+    private val dataSource: Provider<WalletDataSource>,
     authSessionNotifier: AuthSessionNotifier
 ) : BaseRepository(authSessionNotifier), WalletRepository {
+
+    private val walletDataSource get() = dataSource.get()
 
     override suspend fun getCurrentUser(): Result<User> = walletDataSource.getUser()
 

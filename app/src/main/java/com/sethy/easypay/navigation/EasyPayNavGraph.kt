@@ -2,7 +2,9 @@
 
 package com.sethy.easypay.navigation
 
+import android.app.Activity
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -19,24 +21,29 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sethy.easypay.design.Canvas
+import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.BottomNav
 import com.sethy.easypay.design.components.BottomNavItem
-import com.sethy.easypay.ui.screens.auth.LoginScreen
-import com.sethy.easypay.ui.screens.auth.SignupScreen
+import com.sethy.easypay.ui.auth.LoginScreen
+import com.sethy.easypay.ui.auth.SignupScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
@@ -75,11 +82,20 @@ private fun tabToRoute(tab: BottomNavItem): String = when (tab) {
 
 @Composable
 fun EasyPayNavGraph(
-    startDestination: String = Route.Login.route
+    startDestination: String = Route.Login.route,
+    onOpenOfflineReview: (suspend () -> Result<Unit>)? = null,
+    onExitOfflineReview: (() -> Unit)? = null
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val activeRoute = currentRoute ?: startDestination
+    val authRoute = activeRoute == Route.Login.route || activeRoute == Route.Signup.route
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as? Activity)?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !authRoute
+    }
     val selectedTab = routeToTab(currentRoute)
     val showBottomBar = selectedTab != null
 
@@ -96,7 +112,7 @@ fun EasyPayNavGraph(
         contentWindowInsets = WindowInsets.systemBars.only(
             WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
-        containerColor = Canvas
+        containerColor = if (authRoute) SurfaceCard else Canvas
     ) { padding ->
         NavHost(
             navController = navController,
@@ -107,7 +123,15 @@ fun EasyPayNavGraph(
             enterTransition = { defaultEnter() },
             exitTransition = { defaultExit() },
             popEnterTransition = { defaultPopEnter() },
-            popExitTransition = { defaultPopExit() }
+            popExitTransition = { defaultPopExit() },
+            predictivePopEnterTransition = { swipeEdge ->
+                if (isSignupToLogin()) EnterTransition.None
+                else DefaultNavTransitions.predictivePopEnterTransition(this, swipeEdge)
+            },
+            predictivePopExitTransition = { swipeEdge ->
+                if (isSignupToLogin()) defaultPopExit()
+                else DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
+            }
         ) {
             composable(
                 route = Route.Onboarding.route,
@@ -134,7 +158,7 @@ fun EasyPayNavGraph(
                 route = Route.Login.route,
                 enterTransition = { slideLeftEnter() },
                 exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
+                popEnterTransition = { EnterTransition.None },
                 popExitTransition = { slideRightExit() }
             ) {
                 LoginScreen(
@@ -144,7 +168,7 @@ fun EasyPayNavGraph(
                         }
                     },
                     onSignupClick = { navController.navigate(Route.Signup.route) },
-                    onBackClick = { navController.popBackStack() }
+                    onOpenOfflineReview = onOpenOfflineReview
                 )
             }
 
@@ -153,7 +177,7 @@ fun EasyPayNavGraph(
                 enterTransition = { slideLeftEnter() },
                 exitTransition = { slideLeftExit() },
                 popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+                popExitTransition = { defaultPopExit() }
             ) {
                 SignupScreen(
                     onSignupSuccess = {
@@ -161,8 +185,7 @@ fun EasyPayNavGraph(
                             popUpTo(Route.Login.route) { inclusive = true }
                         }
                     },
-                    onLoginClick = { navController.popBackStack() },
-                    onBackClick = { navController.popBackStack() }
+                    onLoginClick = { navController.popBackStack() }
                 )
             }
 
@@ -201,6 +224,7 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideDownExit() }
             ) {
                 BridgeStoreScreen(
+                    isOfflineReview = onExitOfflineReview != null,
                     onBackClick = { navController.popBackStack() },
                     onNavigateToTopUp = {
                         navController.navigate(Route.TopUp.route)
@@ -256,7 +280,7 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideRightExit() }
             ) {
                 ProfileScreen(
-                    onNavigateToLogin = {
+                    onNavigateToLogin = onExitOfflineReview ?: {
                         navController.navigate(Route.Login.route) {
                             popUpTo(Route.Home.route) { inclusive = true }
                         }
@@ -371,6 +395,9 @@ private fun navigateToTab(navController: NavHostController, tab: BottomNavItem) 
 }
 
 // ── Transitions ───────────────────────────────────────────────────────────────
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSignupToLogin() =
+    initialState.destination.route == Route.Signup.route && targetState.destination.route == Route.Login.route
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.defaultEnter() =
     fadeIn(tween(SLIDE_DURATION))

@@ -1,17 +1,21 @@
 package com.sethy.easypay.bridge
 
+import com.sethy.easypay.BuildConfig
 import com.sethy.easypay.data.api.WalletApi
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.data.dto.ApiResponse
 import com.sethy.easypay.data.dto.BridgeIssueData
 import com.sethy.easypay.data.dto.Meta
 import com.sethy.easypay.data.dto.Status
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import java.net.URLEncoder
 
@@ -22,7 +26,22 @@ class StoreEntryBridgeTest {
     private fun createBridge(
         api: WalletApi = mock(),
         host: String = glitchHost,
-    ): StoreEntryBridge = StoreEntryBridge(api, host)
+        isOfflineReview: Boolean = false
+    ): StoreEntryBridge {
+        val offlineReview: OfflineReviewSession = mock()
+        whenever(offlineReview.isActive).thenReturn(MutableStateFlow(isOfflineReview))
+        return StoreEntryBridge(api, host, offlineReview)
+    }
+
+    @Test
+    fun offline_review_opens_hosted_store_without_requesting_ticket() = runTest {
+        val api: WalletApi = mock()
+        val handle = createBridge(api, isOfflineReview = true).openStore().getOrThrow()
+
+        assertEquals(BuildConfig.OFFLINE_REVIEW_STORE_URL, handle.consumeUrl)
+        assertTrue(handle.postBody.isEmpty())
+        verifyNoInteractions(api)
+    }
 
     private fun envelope(ticket: String) = ApiResponse(
         status = Status(code = "OK", message = "ok", requestId = "req-1", requestTime = 0L),

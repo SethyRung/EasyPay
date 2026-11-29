@@ -3,13 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.google.hilt)
-    kotlin("plugin.serialization") version "2.3.20"
+    kotlin("plugin.serialization") version "2.4.21"
 }
 
 android {
     namespace = "com.sethy.easypay"
     compileSdk {
-        version = release(36)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -22,16 +24,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val hostedGlitchUrl = "https://glitch.sethyrung.com"
     buildTypes {
         debug {
-            buildConfigField("Boolean", "USE_MOCK_DATA", "false")
             buildConfigField("String", "GLITCH_HOST", "\"http://10.0.2.2:3000\"")
             buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/api/\"")
         }
         release {
             isMinifyEnabled = false
-            buildConfigField("Boolean", "USE_MOCK_DATA", "false")
-            buildConfigField("String", "GLITCH_HOST", "\"https://glitch.sethyrung.com\"")
+            buildConfigField("String", "GLITCH_HOST", "\"$hostedGlitchUrl\"")
             buildConfigField("String", "BASE_URL", "\"https://easypay-backend-production-9162.up.railway.app/api/\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -39,6 +40,7 @@ android {
             )
         }
     }
+    defaultConfig.buildConfigField("String", "OFFLINE_REVIEW_STORE_URL", "\"$hostedGlitchUrl\"")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -73,7 +75,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)

@@ -1,17 +1,11 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sethy.easypay.design.components.PasswordRequirements as DesignPasswordRequirements
-import com.sethy.easypay.design.components.PasswordStrength as DesignPasswordStrength
+import com.sethy.easypay.ui.auth.PasswordRequirements as DesignPasswordRequirements
+import com.sethy.easypay.ui.auth.PasswordStrength as DesignPasswordStrength
 import com.sethy.easypay.domain.usecase.LoginUseCase
 import com.sethy.easypay.domain.usecase.RegisterUseCase
-import com.sethy.easypay.ui.state.LoginEffect
-import com.sethy.easypay.ui.state.LoginEvent
-import com.sethy.easypay.ui.state.LoginUiState
-import com.sethy.easypay.ui.state.SignupEffect
-import com.sethy.easypay.ui.state.SignupEvent
-import com.sethy.easypay.ui.state.SignupUiState
 import com.sethy.easypay.util.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel

@@ -23,12 +23,16 @@ class MockWalletDataSource @Inject constructor(
     private var notifications: List<Notification> = emptyList()
     private var loaded = false
 
-    private suspend fun ensureLoaded() {
-        if (loaded) return
+    suspend fun resetDemo() = ensureLoaded(reset = true)
+
+    private suspend fun ensureLoaded(reset: Boolean = false) {
+        if (loaded && !reset) return
         val loadedUser = MockDataLoader.loadUser(context)
+        val loadedTransactions = MockDataLoader.loadTransactions(context)
+        if (loaded && !reset) return
         user = loadedUser
         balance = loadedUser.balance
-        transactions = MockDataLoader.loadTransactions(context)
+        transactions = loadedTransactions
         notifications = generateNotifications(transactions)
         loaded = true
     }

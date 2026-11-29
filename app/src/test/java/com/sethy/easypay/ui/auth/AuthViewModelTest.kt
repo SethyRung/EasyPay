@@ -1,9 +1,7 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.auth
 
 import com.sethy.easypay.domain.usecase.LoginUseCase
 import com.sethy.easypay.domain.usecase.RegisterUseCase
-import com.sethy.easypay.ui.state.LoginEvent
-import com.sethy.easypay.ui.state.SignupEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -97,7 +95,7 @@ class AuthViewModelTest {
         vm.onSignupEvent(SignupEvent.PasswordChanged("Pass1"))
 
         assertEquals(
-            com.sethy.easypay.design.components.PasswordStrength.WEAK,
+            PasswordStrength.WEAK,
             vm.signupState.value.passwordStrength
         )
     }

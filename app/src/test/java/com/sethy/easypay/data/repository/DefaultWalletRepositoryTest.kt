@@ -48,7 +48,7 @@ class DefaultWalletRepositoryTest {
     )
 
     private fun createRepository() = DefaultWalletRepository(
-        walletDataSource,
+        { walletDataSource },
         AuthSessionNotifier()
     )
 

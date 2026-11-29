@@ -1,6 +1,8 @@
 package com.sethy.easypay.bridge
 
+import com.sethy.easypay.BuildConfig
 import com.sethy.easypay.data.api.WalletApi
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.di.GlitchHost
 import java.net.URLEncoder
 import javax.inject.Inject
@@ -10,9 +12,14 @@ import javax.inject.Singleton
 class StoreEntryBridge @Inject constructor(
     private val walletApi: WalletApi,
     @param:GlitchHost private val glitchHost: String,
+    private val offlineReview: OfflineReviewSession
 ) {
 
     suspend fun openStore(): Result<BridgeConsumeHandle> = runCatching {
+        if (offlineReview.isActive.value) {
+            return@runCatching BridgeConsumeHandle(BuildConfig.OFFLINE_REVIEW_STORE_URL, ByteArray(0))
+        }
+
         val envelope = walletApi.bridgeIssue()
         val ticket = envelope.data?.ticket
             ?: throw IllegalStateException("Bridge issue response missing ticket")

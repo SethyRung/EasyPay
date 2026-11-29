@@ -1,11 +1,9 @@
 package com.sethy.easypay.di
 
 import android.content.Context
-import com.sethy.easypay.BuildConfig
 import com.sethy.easypay.data.api.AuthApi
-import com.sethy.easypay.data.api.NotificationApi
-import com.sethy.easypay.data.api.WalletApi
 import com.sethy.easypay.data.auth.AuthSessionNotifier
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.data.source.AuthDataSource
 import com.sethy.easypay.data.source.MockAuthDataSource
 import com.sethy.easypay.data.source.MockDataLoader
@@ -19,6 +17,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
+import javax.inject.Provider
 import javax.inject.Singleton
 
 @Module
@@ -26,29 +25,26 @@ import javax.inject.Singleton
 object DataSourceModule {
 
     @Provides
-    @Singleton
     fun provideWalletDataSource(
-        @ApplicationContext context: Context,
-        walletApi: WalletApi,
-        notificationApi: NotificationApi,
-        authApi: AuthApi,
-        authSessionNotifier: AuthSessionNotifier
-    ): WalletDataSource = if (BuildConfig.USE_MOCK_DATA) {
-        MockWalletDataSource(context)
+        mockWallet: Provider<MockWalletDataSource>,
+        remoteWallet: Provider<RemoteWalletDataSource>,
+        offlineReview: OfflineReviewSession
+    ): WalletDataSource = if (offlineReview.isActive.value) {
+        mockWallet.get()
     } else {
-        RemoteWalletDataSource(walletApi, notificationApi, authApi, authSessionNotifier)
+        remoteWallet.get()
     }
 
     @Provides
     @Singleton
+    fun provideMockAuthDataSource(@ApplicationContext context: Context): MockAuthDataSource =
+        MockAuthDataSource(seed = { MockDataLoader.loadUser(context) })
+
+    @Provides
+    @Singleton
     fun provideAuthDataSource(
-        @ApplicationContext context: Context,
         authApi: AuthApi,
         authSessionNotifier: AuthSessionNotifier,
         json: Json
-    ): AuthDataSource = if (BuildConfig.USE_MOCK_DATA) {
-        MockAuthDataSource(seed = { MockDataLoader.loadUser(context) })
-    } else {
-        RemoteAuthDataSource(authApi, authSessionNotifier, json)
-    }
+    ): AuthDataSource = RemoteAuthDataSource(authApi, authSessionNotifier, json)
 }

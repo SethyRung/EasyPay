@@ -1,5 +1,7 @@
 package com.sethy.easypay.data.repository
 
+import com.sethy.easypay.data.auth.AuthSessionNotifier
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.data.local.AuthTokenManager
 import com.sethy.easypay.data.model.User
 import com.sethy.easypay.data.source.AuthDataSource
@@ -7,6 +9,7 @@ import com.sethy.easypay.data.source.AuthResult
 import com.sethy.easypay.data.source.WalletDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -16,6 +19,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -39,7 +43,11 @@ class DefaultAuthRepositoryTest {
         accessToken = "access-token-123"
     )
 
-    private fun createRepository() = DefaultAuthRepository(authDataSource, tokenManager, walletDataSource, com.sethy.easypay.data.auth.AuthSessionNotifier())
+    private fun createRepository(isOfflineReview: Boolean = false): DefaultAuthRepository {
+        val offlineReview: OfflineReviewSession = mock()
+        whenever(offlineReview.isActive).thenReturn(MutableStateFlow(isOfflineReview))
+        return DefaultAuthRepository(authDataSource, tokenManager, { walletDataSource }, AuthSessionNotifier(), offlineReview)
+    }
 
     // ─── login ───────────────────────────────────────────────────────────────
 
@@ -101,6 +109,12 @@ class DefaultAuthRepositoryTest {
     }
 
     // ─── logout ──────────────────────────────────────────────────────────────
+
+    @Test
+    fun offline_logout_preserves_live_authentication() = runTest {
+        assertTrue(createRepository(isOfflineReview = true).logout().isSuccess)
+        verifyNoInteractions(authDataSource, tokenManager)
+    }
 
     @Test
     fun `logout returns server success and clears tokens`() = runTest(testDispatcher) {

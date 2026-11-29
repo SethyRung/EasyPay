@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Loader
@@ -66,7 +66,8 @@ fun BridgeStoreScreen(
     viewModel: BridgeStoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
     onNavigateToTopUp: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isOfflineReview: Boolean = false
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val consumeHandle by viewModel.consumeHandle.collectAsStateWithLifecycle()
@@ -96,6 +97,7 @@ fun BridgeStoreScreen(
                 onLoaded = { viewModel.onLoaded() },
                 onError = { viewModel.onLoadError(it) },
                 bridgeController = viewModel.bridgeController,
+                acceptThirdPartyCookies = !isOfflineReview,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -193,6 +195,7 @@ private fun BridgeWebView(
     onLoaded: () -> Unit,
     onError: (String) -> Unit,
     bridgeController: BridgeController,
+    acceptThirdPartyCookies: Boolean,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -211,7 +214,7 @@ private fun BridgeWebView(
                 allowContentAccess = false
                 mediaPlaybackRequiresUserGesture = false
             }
-            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, acceptThirdPartyCookies)
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     onLoaded()
@@ -259,7 +262,7 @@ private fun BridgeWebView(
         factory = { webView },
         update = { wv ->
             if (url.isNotBlank() && wv.url != url) {
-                wv.postUrl(url, body)
+                if (body.isEmpty()) wv.loadUrl(url) else wv.postUrl(url, body)
             }
         }
     )

@@ -12,7 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.sethy.easypay.design.*
+import com.sethy.easypay.design.Canvas
+import com.sethy.easypay.design.ControlOutline
+import com.sethy.easypay.design.EasyPayDimens
+import com.sethy.easypay.design.EasyPayTheme
+import com.sethy.easypay.design.EasyPayTypography
+import com.sethy.easypay.design.Error
+import com.sethy.easypay.design.Hairline
+import com.sethy.easypay.design.Ink
+import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.MutedSoft
+import com.sethy.easypay.design.Primary
+import com.sethy.easypay.design.SurfaceCard
 
 @Composable
 fun TextInput(
@@ -67,11 +78,11 @@ fun TextInput(
         shape = MaterialTheme.shapes.medium,
         textStyle = EasyPayTypography.bodyMD,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Canvas,
-            unfocusedContainerColor = Canvas,
+            focusedContainerColor = SurfaceCard,
+            unfocusedContainerColor = SurfaceCard,
             disabledContainerColor = Canvas.copy(alpha = 0.5f),
             focusedBorderColor = Primary,
-            unfocusedBorderColor = Hairline,
+            unfocusedBorderColor = ControlOutline,
             disabledBorderColor = Hairline.copy(alpha = 0.5f),
             errorBorderColor = Error,
             focusedTextColor = Ink,

@@ -4,14 +4,34 @@ import com.sethy.easypay.domain.usecase.GetBalanceUseCase
 import com.sethy.easypay.domain.usecase.GetCurrentUserUseCase
 import com.sethy.easypay.domain.usecase.PayBillUseCase
 import com.sethy.easypay.domain.usecase.TopUpUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
 import top.sunhy.component.jsbridge.IBridgeHandler
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class BridgeControllerTest {
+
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     private fun createController(
         handler: IBridgeHandler = mock(),

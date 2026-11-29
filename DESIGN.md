@@ -164,7 +164,9 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
 - **Home** uses a pixel readout with a visibility toggle. The shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the Store.
 - **Amounts** on Home, Send Money, Top up, transaction details and checkout use the shared red card. The transfer confirmation uses a white card with a pixel readout and a green success mark.
 - **Navigation** starts with Home’s shortcuts and toolbar and returns through the page’s Lucide Back control or the Android back gesture. Page titles use Geist Pixel Circle. Shared buttons and fields use Geist labels and a visible focus state.
-- **Profile, onboarding and sign-in** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.
+- **Profile and onboarding** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.
+- **Sign-in and sign-up** use a red header with rounded Doto titles, a white form panel,
+  separate rounded fields, and the account switch below.
 - **Notifications, settings and calendar** use neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
 
 ## Do's and Don'ts

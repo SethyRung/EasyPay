@@ -3,6 +3,7 @@ package com.sethy.easypay.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethy.easypay.data.auth.AuthSessionNotifier
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.data.local.AuthTokenManager
 import com.sethy.easypay.data.local.OnboardingPreferences
 import com.sethy.easypay.data.repository.AuthRepository
@@ -18,7 +19,8 @@ class AppSessionViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val tokenManager: AuthTokenManager,
     private val authSessionNotifier: AuthSessionNotifier,
-    private val onboardingPreferences: OnboardingPreferences
+    private val onboardingPreferences: OnboardingPreferences,
+    private val offlineReview: OfflineReviewSession
 ) : ViewModel() {
 
     private val _isOnboardingCompleted = MutableStateFlow<Boolean?>(null)
@@ -26,6 +28,7 @@ class AppSessionViewModel @Inject constructor(
 
     private val _isAuthenticated = MutableStateFlow<Boolean?>(null)
     val isAuthenticated: StateFlow<Boolean?> = _isAuthenticated.asStateFlow()
+    val isOfflineReview = offlineReview.isActive
 
     init {
         checkOnboardingState()
@@ -61,5 +64,13 @@ class AppSessionViewModel @Inject constructor(
 
     fun setAuthenticated(authenticated: Boolean) {
         _isAuthenticated.value = authenticated
+    }
+
+    suspend fun openOfflineReview(): Result<Unit> = offlineReview.open()
+
+    fun exitOfflineReview() {
+        _isAuthenticated.value = false
+        _isOnboardingCompleted.value = true
+        offlineReview.close()
     }
 }

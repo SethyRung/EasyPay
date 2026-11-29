@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sethy.easypay.data.model.Transaction
 import com.sethy.easypay.data.model.TransactionStatus
@@ -33,6 +33,7 @@ import com.sethy.easypay.design.EasyPayTheme
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OnDark
 import com.sethy.easypay.design.OnDarkSoft
 import com.sethy.easypay.design.components.AmountDisplay
 import com.sethy.easypay.design.components.BadgeCoral
@@ -139,7 +140,8 @@ private fun TransactionDetailContent(
             AmountDisplay(
                 amount = String.format("%.2f", transaction.amount),
                 textStyle = EasyPayTypography.displayLG,
-                prefix = "$"
+                prefix = "$",
+                color = OnDark
             )
             Text(
                 text = dateStr,

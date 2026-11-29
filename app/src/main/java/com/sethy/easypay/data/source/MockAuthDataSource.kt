@@ -36,6 +36,8 @@ class MockAuthDataSource(
         }
     }
 
+    suspend fun loginSeededAccount(): Result<AuthResult> = login(seed().email, DEMO_PASSWORD)
+
     override suspend fun login(email: String, password: String): Result<AuthResult> {
         if (email.isBlank() || password.isBlank()) {
             return Result.failure(IllegalArgumentException("Email and password are required"))

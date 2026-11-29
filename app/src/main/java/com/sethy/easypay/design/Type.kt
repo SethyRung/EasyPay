@@ -26,6 +26,10 @@ val GeistMono = FontFamily(
 )
 
 object EasyPayTypography {
+    val homeDisplay = TextStyle(
+        fontFamily = FontFamily(Font(R.font.doto)),
+        fontSize = 34.sp
+    )
     val displayXL = TextStyle(
         fontFamily = GeistMono,
         fontWeight = FontWeight.Normal,
@@ -69,7 +73,7 @@ object EasyPayTypography {
         letterSpacing = 0.sp
     )
     val titleSM = TextStyle(
-        fontFamily = GeistMono,
+        fontFamily = Geist,
         fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 22.4.sp,
@@ -111,10 +115,10 @@ object EasyPayTypography {
         letterSpacing = 0.sp
     )
     val button = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Medium,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.sp
     )
     val navLink = TextStyle(

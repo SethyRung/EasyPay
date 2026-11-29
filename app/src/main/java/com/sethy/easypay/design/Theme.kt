@@ -1,22 +1,18 @@
-/*
- * EasyPay theme. Currently locked to dark mode.
- * Wraps Material 3 with our colors, typography and shapes.
- */
 package com.sethy.easypay.design
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 
-private val DarkColorScheme = darkColorScheme(
+private val WalletColorScheme = lightColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
-    primaryContainer = PrimaryActive,
-    onPrimaryContainer = OnPrimary,
+    primaryContainer = PrimarySoft,
+    onPrimaryContainer = PrimaryActive,
     secondary = SurfaceCard,
     onSecondary = Ink,
     secondaryContainer = SurfaceSoft,
@@ -25,7 +21,9 @@ private val DarkColorScheme = darkColorScheme(
     onTertiary = OnPrimary,
     background = Canvas,
     onBackground = Ink,
-    surface = Canvas,
+    surface = SurfaceCard,
+    surfaceContainer = SurfaceCard,
+    surfaceContainerHigh = SurfaceSoft,
     onSurface = Ink,
     surfaceVariant = SurfaceCard,
     onSurfaceVariant = Body,
@@ -36,7 +34,7 @@ private val DarkColorScheme = darkColorScheme(
     onError = OnPrimary,
     errorContainer = Error.copy(alpha = 0.16f),
     onErrorContainer = Error,
-    outline = Hairline,
+    outline = ControlOutline,
     outlineVariant = HairlineSoft,
     scrim = SurfaceDark.copy(alpha = 0.5f)
 )
@@ -63,7 +61,7 @@ fun EasyPayTheme(
         LocalDimens provides EasyPayDimens
     ) {
         MaterialTheme(
-            colorScheme = DarkColorScheme,
+            colorScheme = WalletColorScheme,
             typography = Material3Typography,
             shapes = AppShapes,
             content = content

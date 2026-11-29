@@ -1,11 +1,11 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.navigation
 
 import com.sethy.easypay.data.auth.AuthSessionNotifier
+import com.sethy.easypay.data.auth.OfflineReviewSession
 import com.sethy.easypay.data.local.AuthTokenManager
 import com.sethy.easypay.data.local.OnboardingPreferences
 import com.sethy.easypay.data.model.User
 import com.sethy.easypay.data.repository.AuthRepository
-import com.sethy.easypay.navigation.AppSessionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -42,7 +42,8 @@ class AppSessionViewModelTest {
         authRepository = authRepository,
         tokenManager = tokenManager,
         authSessionNotifier = authSessionNotifier,
-        onboardingPreferences = onboardingPreferences
+        onboardingPreferences = onboardingPreferences,
+        offlineReview = OfflineReviewSession(auth = mock(), wallet = mock())
     )
 
     @Before
