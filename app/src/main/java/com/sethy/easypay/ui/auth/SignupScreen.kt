@@ -40,6 +40,8 @@ import com.sethy.easypay.design.Muted
 import com.sethy.easypay.design.components.ButtonPrimary
 import com.sethy.easypay.design.components.EasyPaySnackbarHost
 import com.sethy.easypay.design.components.TextInput
+import com.sethy.easypay.ui.components.AccountEntryScreen
+import com.sethy.easypay.ui.components.AccountSwitchLink
 
 @Composable
 fun SignupScreen(
@@ -71,13 +73,13 @@ fun SignupScreen(
         }
     }
 
-    AuthScreen(
+    AccountEntryScreen(
         title = "Create account",
         subtitle = "Set up your EasyPay wallet.",
         modifier = modifier,
         snackbarHost = { EasyPaySnackbarHost(hostState = snackbarHostState) },
         footer = {
-            AuthAccountSwitch(
+            AccountSwitchLink(
                 prompt = "Already have an account?",
                 action = "Sign in",
                 onClick = onLoginClick

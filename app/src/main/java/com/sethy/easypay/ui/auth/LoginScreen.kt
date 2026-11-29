@@ -34,6 +34,8 @@ import com.sethy.easypay.design.components.ButtonPrimary
 import com.sethy.easypay.design.components.ButtonTextLink
 import com.sethy.easypay.design.components.EasyPaySnackbarHost
 import com.sethy.easypay.design.components.TextInput
+import com.sethy.easypay.ui.components.AccountEntryScreen
+import com.sethy.easypay.ui.components.AccountSwitchLink
 import kotlinx.coroutines.launch
 
 @Composable
@@ -68,14 +70,14 @@ fun LoginScreen(
         }
     }
 
-    AuthScreen(
+    AccountEntryScreen(
         title = "Sign in",
         subtitle = "Open your EasyPay wallet.",
         modifier = modifier,
         pinFooter = true,
         snackbarHost = { EasyPaySnackbarHost(hostState = snackbarHostState) },
         footer = {
-            AuthAccountSwitch(
+            AccountSwitchLink(
                 prompt = "New to EasyPay?",
                 action = "Sign up",
                 onClick = onSignupClick,

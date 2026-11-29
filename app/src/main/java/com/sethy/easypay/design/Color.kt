@@ -27,6 +27,7 @@ val OnDarkSoft = Color(0xFFE0DEE0)
 val ControlOutline = Color(0xFF858285)
 val Hairline = Color(0xFFD3D3D3)
 val HairlineSoft = Color(0xFFE0DEE0)
+val IconInk = Color(0xFF575558)
 
 val AccentTeal = Color(0xFF086C60)
 val AccentAmber = Color(0xFF855300)

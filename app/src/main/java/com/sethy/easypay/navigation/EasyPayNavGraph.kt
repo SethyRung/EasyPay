@@ -14,6 +14,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -44,12 +45,12 @@ import com.sethy.easypay.design.components.BottomNav
 import com.sethy.easypay.design.components.BottomNavItem
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
+import com.sethy.easypay.ui.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
 import com.sethy.easypay.ui.screens.home.HomeScreen
 import com.sethy.easypay.ui.screens.notifications.NotificationsScreen
-import com.sethy.easypay.ui.screens.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.screens.profile.ProfileScreen
 import com.sethy.easypay.ui.screens.send.SendMoneyScreen
 import com.sethy.easypay.ui.screens.send.TransferSuccessScreen
@@ -90,11 +91,12 @@ fun EasyPayNavGraph(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val activeRoute = currentRoute ?: startDestination
-    val authRoute = activeRoute == Route.Login.route || activeRoute == Route.Signup.route
+    val entryRoute = activeRoute == Route.Onboarding.route ||
+        activeRoute == Route.Login.route || activeRoute == Route.Signup.route
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !authRoute
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
     val selectedTab = routeToTab(currentRoute)
     val showBottomBar = selectedTab != null
@@ -112,7 +114,7 @@ fun EasyPayNavGraph(
         contentWindowInsets = WindowInsets.systemBars.only(
             WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
-        containerColor = if (authRoute) SurfaceCard else Canvas
+        containerColor = if (entryRoute) SurfaceCard else Canvas
     ) { padding ->
         NavHost(
             navController = navController,
@@ -141,6 +143,7 @@ fun EasyPayNavGraph(
                 popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
             ) {
                 OnboardingScreen(
+                    modifier = Modifier.consumeWindowInsets(padding),
                     onNavigateToLogin = {
                         navController.navigate(Route.Login.route) {
                             popUpTo(Route.Onboarding.route) { inclusive = true }

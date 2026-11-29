@@ -1,5 +1,6 @@
-package com.sethy.easypay.ui.auth
+package com.sethy.easypay.ui.components
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,15 +46,17 @@ import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.PrimaryActive
 import com.sethy.easypay.design.SurfaceCard
 
-private val AuthHeaderBackground = Brush.horizontalGradient(listOf(Primary, PrimaryActive))
+private val EntryHeaderBackground = Brush.horizontalGradient(listOf(Primary, PrimaryActive))
 
 @Composable
-internal fun AuthScreen(
+internal fun AccountEntryScreen(
     title: String,
-    subtitle: String,
-    snackbarHost: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    snackbarHost: @Composable () -> Unit = {},
     pinFooter: Boolean = false,
+    headerControls: (@Composable () -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
     footer: @Composable () -> Unit,
     form: @Composable ColumnScope.() -> Unit
 ) {
@@ -65,7 +68,7 @@ internal fun AuthScreen(
                 Modifier
                     .fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.statusBars)
-                    .background(AuthHeaderBackground)
+                    .background(EntryHeaderBackground)
             )
         },
         snackbarHost = snackbarHost
@@ -82,13 +85,11 @@ internal fun AuthScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(Modifier
-                    .fillMaxWidth()
-                    .background(AuthHeaderBackground)) {
-                    AuthHeader(title)
+                Column(Modifier.fillMaxWidth().background(EntryHeaderBackground)) {
+                    EntryHeader(title, headerControls)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -105,7 +106,9 @@ internal fun AuthScreen(
                                 .padding(horizontal = 16.dp, vertical = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(subtitle, style = EasyPayTypography.titleSM, color = Ink)
+                            if (subtitle != null) {
+                                Text(subtitle, style = EasyPayTypography.titleSM, color = Ink)
+                            }
                             form()
                             if (!pinFooter) footer()
                         }
@@ -127,7 +130,7 @@ internal fun AuthScreen(
 }
 
 @Composable
-private fun AuthHeader(title: String) {
+private fun EntryHeader(title: String, headerControls: (@Composable () -> Unit)?) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -150,21 +153,25 @@ private fun AuthHeader(title: String) {
             },
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = title,
-            style = EasyPayTypography.homeDisplay.copy(fontSize = 30.sp, lineHeight = 36.sp),
-            color = OnPrimary,
+        Column(
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 18.dp)
-                .semantics { heading() }
-        )
+                .padding(horizontal = 16.dp)
+        ) {
+            headerControls?.invoke()
+            Text(
+                text = title,
+                style = EasyPayTypography.homeDisplay.copy(fontSize = 30.sp, lineHeight = 36.sp),
+                color = OnPrimary,
+                modifier = Modifier.padding(vertical = 18.dp).semantics { heading() }
+            )
+        }
     }
 }
 
 @Composable
-internal fun AuthAccountSwitch(
+internal fun AccountSwitchLink(
     prompt: String,
     action: String,
     onClick: () -> Unit,

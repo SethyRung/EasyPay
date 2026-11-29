@@ -1,9 +1,7 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.onboarding
 
 import app.cash.turbine.test
 import com.sethy.easypay.data.local.OnboardingPreferences
-import com.sethy.easypay.ui.state.OnboardingEffect
-import com.sethy.easypay.ui.state.OnboardingEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
