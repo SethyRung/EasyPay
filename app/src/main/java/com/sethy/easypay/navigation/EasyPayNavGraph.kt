@@ -53,7 +53,7 @@ import com.sethy.easypay.ui.send.SendMoneyScreen
 import com.sethy.easypay.ui.send.TransferSuccessScreen
 import com.sethy.easypay.ui.screens.settings.SettingsScreen
 import com.sethy.easypay.ui.screens.transactions.TransactionDetailScreen
-import com.sethy.easypay.ui.screens.wallet.TopUpScreen
+import com.sethy.easypay.ui.topup.TopUpScreen
 
 private const val SLIDE_DURATION = 250
 private const val SCALE_DURATION = 400
@@ -229,6 +229,7 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideDownExit() }
             ) {
                 TopUpScreen(
+                    modifier = Modifier.consumeWindowInsets(padding),
                     onBackClick = { navController.popBackStack() },
                     onDone = { navController.popBackStack() }
                 )

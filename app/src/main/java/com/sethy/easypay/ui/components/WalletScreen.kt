@@ -42,7 +42,7 @@ import com.sethy.easypay.design.components.dotTexture
 
 @Composable
 internal fun WalletScreen(
-    title: String,
+    title: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     scroll: Boolean = true,
@@ -56,14 +56,16 @@ internal fun WalletScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopNav(
-                title = title,
-                showBackButton = true,
-                onBackClick = onBack,
-                containerColor = containerColor,
-                titleStyle = titleStyle,
-                backEnabled = backEnabled
-            )
+            if (title != null) {
+                TopNav(
+                    title = title,
+                    showBackButton = true,
+                    onBackClick = onBack,
+                    containerColor = containerColor,
+                    titleStyle = titleStyle,
+                    backEnabled = backEnabled
+                )
+            }
         },
         snackbarHost = snackbarHost,
         containerColor = containerColor

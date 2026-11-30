@@ -6,7 +6,7 @@ package com.sethy.easypay.design
 import androidx.compose.ui.unit.dp
 
 object EasyPayDimens {
-    val touchTarget = 40.dp
+    val touchTarget = 48.dp
     val iconButton = 36.dp
     val inputHeight = 48.dp
     val buttonHeight = 48.dp
