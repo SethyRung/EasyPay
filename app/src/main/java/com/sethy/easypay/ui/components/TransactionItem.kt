@@ -22,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowDown
 import com.composables.icons.lucide.ArrowUp
@@ -30,18 +32,16 @@ import com.composables.icons.lucide.Lucide
 import com.sethy.easypay.data.model.Transaction
 import com.sethy.easypay.data.model.TransactionType
 import com.sethy.easypay.design.Body
-import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.EasyPaySpacing
 import com.sethy.easypay.design.EasyPayTypography
-import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.Ink
+import com.sethy.easypay.design.Primary
+import com.sethy.easypay.design.PrimarySoft
 import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.SurfaceCard
-import com.sethy.easypay.design.SurfaceSoft
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun TransactionItem(
@@ -49,12 +49,13 @@ fun TransactionItem(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
+    val locale = LocalLocale.current.platformLocale
+    val dateFormat = remember(locale) { SimpleDateFormat("MMM dd, yyyy", locale) }
     val dateStr = dateFormat.format(Date(transaction.timestamp))
 
     val isReceived = transaction.type == TransactionType.RECEIVED
-    val iconBg = if (isReceived) Success.copy(alpha = 0.12f) else Error.copy(alpha = 0.12f)
-    val iconTint = if (isReceived) Success else Error
+    val iconBg = if (isReceived) Success.copy(alpha = 0.12f) else PrimarySoft
+    val iconTint = if (isReceived) Success else Primary
     val amountPrefix = if (isReceived) "+" else "-"
     val amountColor = if (isReceived) Success else Ink
 
@@ -62,18 +63,18 @@ fun TransactionItem(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Canvas),
+        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
         border = BorderStroke(1.dp, Hairline),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(EasyPaySpacing.lg),
+                .padding(EasyPaySpacing.md),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.sm)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(44.dp)
@@ -95,7 +96,9 @@ fun TransactionItem(
                     Text(
                         text = transaction.recipientName,
                         style = EasyPayTypography.bodyMD.copy(fontWeight = FontWeight.SemiBold),
-                        color = Ink
+                        color = Ink,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = dateStr,
@@ -106,7 +109,7 @@ fun TransactionItem(
             }
 
             Text(
-                text = "$amountPrefix$${String.format(Locale.getDefault(), "%.2f", transaction.amount)}",
+                text = "$amountPrefix$${String.format(locale, "%.2f", transaction.amount)}",
                 style = EasyPayTypography.bodyMD.copy(fontWeight = FontWeight.SemiBold),
                 color = amountColor
             )

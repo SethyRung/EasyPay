@@ -133,11 +133,14 @@ Home sets the visual identity. A neutral canvas, a red balance card and dotted w
 
 Use wallet red for the balance, financial summaries and primary actions. Use charcoal for regular icons and ink for headings. Keep most cards white on the gray canvas. Use pale red for pressed keypad keys and red rings for the account avatar.
 
-Use `#D3D3D3` for separators, `#E0DEE0` for the dot texture and `#858285` for control outlines. Reserve blue for the Home promotion and preserve colors supplied by promotional imagery. Pair semantic green, amber or red with an icon or text label to communicate status.
+Use `#D3D3D3` for separators, `#E0DEE0` for the dot texture and `#858285` for control outlines. Preserve colors supplied by promotional imagery. Pair semantic green, amber or red with an icon or text label to communicate status.
 
 ## Typography
 
-Use Geist Pixel Circle for screen and section headings, account names and large wallet amounts. Keep Geist for labels, buttons, forms and paragraphs. Use Geist Mono for technical text where alignment matters. Render amounts as text with the appropriate currency and retain readable labels when values are hidden.
+Use rounded Doto for the Home greeting, account name, balance and section headings. Use Geist Pixel
+Circle for other screen headings, account names and large wallet amounts. Keep Geist for labels,
+buttons, forms and paragraphs. Use Geist Mono for technical text where alignment matters. Render
+amounts as text with the appropriate currency and retain readable labels when values are hidden.
 
 ## Layout
 
@@ -161,7 +164,11 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
 
 ## Components
 
-- **Home** uses a pixel readout with a visibility toggle. The shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the Store.
+- **Home** pins the toolbar as content scrolls. The greeting and name shrink and fade while the
+  profile photo moves into the toolbar. The header snaps open or closed when released partway
+  through the transition. The balance uses a pixel readout with a visibility toggle. The
+  shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the
+  Store.
 - **Amounts** on Home, Send Money, Top up, transaction details and checkout use the shared red card. The transfer confirmation uses a white card with a pixel readout and a green success mark.
 - **Navigation** starts with Home’s shortcuts and toolbar and returns through the page’s Lucide Back control or the Android back gesture. Page titles use Geist Pixel Circle. Shared buttons and fields use Geist labels and a visible focus state.
 - **Profile and onboarding** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.

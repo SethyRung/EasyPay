@@ -11,6 +11,5 @@ object EasyPayDimens {
     val inputHeight = 48.dp
     val buttonHeight = 48.dp
     val topNavHeight = 64.dp
-    val bottomNavHeight = 80.dp
     val maxContentWidth = 1200.dp
 }

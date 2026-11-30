@@ -27,11 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
@@ -41,15 +37,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.SurfaceCard
-import com.sethy.easypay.design.components.BottomNav
-import com.sethy.easypay.design.components.BottomNavItem
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
+import com.sethy.easypay.ui.home.HomeScreen
 import com.sethy.easypay.ui.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
-import com.sethy.easypay.ui.screens.home.HomeScreen
 import com.sethy.easypay.ui.screens.notifications.NotificationsScreen
 import com.sethy.easypay.ui.screens.profile.ProfileScreen
 import com.sethy.easypay.ui.screens.send.SendMoneyScreen
@@ -60,26 +54,6 @@ import com.sethy.easypay.ui.screens.wallet.TopUpScreen
 
 private const val SLIDE_DURATION = 250
 private const val SCALE_DURATION = 400
-
-private val MainTabRoutes = setOf(
-    Route.Home.route,
-    Route.Notifications.route,
-    Route.Profile.route
-)
-
-private fun routeToTab(route: String?): BottomNavItem? = when (route) {
-    Route.Home.route -> BottomNavItem.Home
-    Route.Notifications.route -> BottomNavItem.Notifications
-    Route.Profile.route -> BottomNavItem.Profile
-    else -> null
-}
-
-private fun tabToRoute(tab: BottomNavItem): String = when (tab) {
-    BottomNavItem.Home -> Route.Home.route
-    BottomNavItem.Store -> Route.Store.route
-    BottomNavItem.Notifications -> Route.Notifications.route
-    BottomNavItem.Profile -> Route.Profile.route
-}
 
 @Composable
 fun EasyPayNavGraph(
@@ -98,21 +72,12 @@ fun EasyPayNavGraph(
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
-    val selectedTab = routeToTab(currentRoute)
-    val showBottomBar = selectedTab != null
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            if (showBottomBar && selectedTab != null) {
-                BottomNav(
-                    selectedItem = selectedTab,
-                    onItemSelected = { tab -> navigateToTab(navController, tab) }
-                )
-            }
-        },
         contentWindowInsets = WindowInsets.systemBars.only(
-            WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+            if (activeRoute == Route.Home.route) WindowInsetsSides.Horizontal
+            else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
         containerColor = if (entryRoute) SurfaceCard else Canvas
     ) { padding ->
@@ -200,17 +165,20 @@ fun EasyPayNavGraph(
                 popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
             ) {
                 HomeScreen(
+                    isOfflineReview = onExitOfflineReview != null,
                     onNavigateToSendMoney = { navController.navigate(Route.SendMoney.create()) },
                     onNavigateToTransactionDetail = { id ->
                         navController.navigate(Route.TransactionDetail.create(id))
                     },
                     onNavigateToStore = {
-                        navController.navigate(Route.Store.route)
+                        navController.navigate(Route.Store.route) {
+                            launchSingleTop = true
+                        }
                     },
                     onNavigateToTopUp = {
                         navController.navigate(Route.TopUp.route)
                     },
-                    onNavigateToSettings = {
+                    onOpenSidebar = {
                         navController.navigate(Route.Settings.route)
                     },
                     onNavigateToNotifications = {
@@ -383,17 +351,6 @@ fun EasyPayNavGraph(
                 CalendarScreen(onBackClick = { navController.popBackStack() })
             }
         }
-    }
-}
-
-private fun navigateToTab(navController: NavHostController, tab: BottomNavItem) {
-    navController.navigate(tabToRoute(tab)) {
-        popUpTo(navController.graph.findStartDestination().id) {
-            saveState = true
-            inclusive = true
-        }
-        launchSingleTop = true
-        restoreState = true
     }
 }
 

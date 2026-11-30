@@ -1,14 +1,13 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.home
 
 import app.cash.turbine.test
 import com.sethy.easypay.data.model.Transaction
 import com.sethy.easypay.data.model.TransactionStatus
 import com.sethy.easypay.data.model.TransactionType
-import com.sethy.easypay.design.components.BottomNavItem
+import com.sethy.easypay.data.model.User
 import com.sethy.easypay.domain.usecase.GetBalanceUseCase
+import com.sethy.easypay.domain.usecase.GetCurrentUserUseCase
 import com.sethy.easypay.domain.usecase.GetTransactionsUseCase
-import com.sethy.easypay.ui.state.HomeEffect
-import com.sethy.easypay.ui.state.HomeEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,7 +43,7 @@ class HomeViewModelTest {
     private fun createViewModel(): HomeViewModel {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
-        return HomeViewModel(getBalance, getTransactions)
+        return HomeViewModel(getBalance, getTransactions, mock(), mock())
     }
 
     private val testTransactions = listOf(
@@ -65,7 +64,7 @@ class HomeViewModelTest {
     )
 
     @Test
-    fun initial_load_sets_isLoading_true_then_false() = runTest {
+    fun initial_load_sets_loading_true_then_false() = runTest {
         val vm = createViewModel()
 
         assertTrue(vm.state.value.isLoading)
@@ -76,62 +75,76 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun load_populates_balance_and_transactions() = runTest {
+    fun load_populates_wallet_and_user() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
+        val getCurrentUser: GetCurrentUserUseCase = mock()
+        val user = User(id = "user-1", name = "Charlie Davis", email = "charlie@example.test")
         whenever(getBalance()).thenReturn(Result.success(1_250.75))
         whenever(getTransactions()).thenReturn(Result.success(testTransactions))
+        whenever(getCurrentUser()).thenReturn(Result.success(user))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), getCurrentUser)
         advanceUntilIdle()
 
-        assertEquals(null, 1_250.75, vm.state.value.balance, 0.0)
-        assertEquals(null, testTransactions, vm.state.value.transactions)
-        assertNull(vm.state.value.errorMessage)
+        assertEquals(1_250.75, vm.state.value.balance)
+        assertEquals(testTransactions, vm.state.value.transactions)
+        assertEquals(user, vm.state.value.user)
+        assertFalse(vm.state.value.balanceRefreshFailed)
+        assertNull(vm.state.value.transactionsError)
     }
 
     @Test
-    fun load_sets_errorMessage_on_failure() = runTest {
+    fun initial_balance_failure_leaves_balance_unknown() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
         whenever(getBalance()).thenReturn(Result.failure(Exception("Network error")))
         whenever(getTransactions()).thenReturn(Result.success(testTransactions))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
 
-        assertEquals(null, "Network error", vm.state.value.errorMessage)
-        assertEquals(null, testTransactions, vm.state.value.transactions)
+        assertNull(vm.state.value.balance)
+        assertTrue(vm.state.value.balanceRefreshFailed)
+        assertEquals(testTransactions, vm.state.value.transactions)
+        assertNull(vm.state.value.transactionsError)
     }
 
     @Test
-    fun Refresh_reloads_data() = runTest {
+    fun failed_refresh_keeps_last_balance_until_next_success() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
         whenever(getBalance())
             .thenReturn(Result.success(1_250.75))
-            .thenReturn(Result.success(2_000.0))
+            .thenReturn(Result.failure(Exception("Network error")))
+            .thenReturn(Result.success(0.0))
         whenever(getTransactions())
             .thenReturn(Result.success(testTransactions))
             .thenReturn(Result.success(emptyList()))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
-        assertEquals(null, 1_250.75, vm.state.value.balance, 0.0)
+        assertEquals(1_250.75, vm.state.value.balance)
 
         vm.onEvent(HomeEvent.Refresh)
         advanceUntilIdle()
-        assertEquals(null, 2_000.0, vm.state.value.balance, 0.0)
+        assertEquals(1_250.75, vm.state.value.balance)
+        assertTrue(vm.state.value.balanceRefreshFailed)
+
+        vm.onEvent(HomeEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(0.0, vm.state.value.balance)
+        assertFalse(vm.state.value.balanceRefreshFailed)
     }
 
     @Test
-    fun SendMoneyClick_emits_NavigateToSendMoney() = runTest {
+    fun send_money_click_opens_send_money() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
         whenever(getBalance()).thenReturn(Result.success(0.0))
         whenever(getTransactions()).thenReturn(Result.success(emptyList()))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
 
         vm.effect.test {
@@ -142,13 +155,13 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun StoreClick_emits_NavigateToStore() = runTest {
+    fun store_click_opens_store() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
         whenever(getBalance()).thenReturn(Result.success(0.0))
         whenever(getTransactions()).thenReturn(Result.success(emptyList()))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
 
         vm.effect.test {
@@ -159,13 +172,13 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun TransactionClick_emits_NavigateToTransactionDetail() = runTest {
+    fun transaction_click_opens_transaction_detail() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
         whenever(getBalance()).thenReturn(Result.success(0.0))
         whenever(getTransactions()).thenReturn(Result.success(testTransactions))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
 
         vm.effect.test {
@@ -176,18 +189,16 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun DismissError_clears_errorMessage() = runTest {
+    fun transactions_failure_keeps_the_fetched_balance() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         val getTransactions: GetTransactionsUseCase = mock()
-        whenever(getBalance()).thenReturn(Result.failure(Exception("Network error")))
-        whenever(getTransactions()).thenReturn(Result.success(emptyList()))
+        whenever(getBalance()).thenReturn(Result.success(1_250.75))
+        whenever(getTransactions()).thenReturn(Result.failure(Exception("Network error")))
 
-        val vm = HomeViewModel(getBalance, getTransactions)
+        val vm = HomeViewModel(getBalance, getTransactions, mock(), mock())
         advanceUntilIdle()
-        assertEquals(null, "Network error", vm.state.value.errorMessage)
-
-        vm.onEvent(HomeEvent.DismissError)
-        advanceUntilIdle()
-        assertNull(vm.state.value.errorMessage)
+        assertEquals(1_250.75, vm.state.value.balance)
+        assertFalse(vm.state.value.balanceRefreshFailed)
+        assertEquals("Network error", vm.state.value.transactionsError)
     }
 }

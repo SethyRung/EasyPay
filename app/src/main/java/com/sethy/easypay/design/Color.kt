@@ -21,6 +21,7 @@ val SurfaceDarkElevated = Color(0xFF444144)
 val SurfaceDarkSoft = Color(0xFF343234)
 
 val OnPrimary = Color(0xFFFFFFFF)
+val OnPrimarySoft = Color(0xFFFFEEEE)
 val OnDark = Color(0xFFFAFAFA)
 val OnDarkSoft = Color(0xFFE0DEE0)
 
