@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +18,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +66,6 @@ import com.sethy.easypay.design.OnPrimarySoft
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.PrimarySoft
 import com.sethy.easypay.design.SurfaceCard
-import com.sethy.easypay.design.components.AmountDisplay
 import com.sethy.easypay.design.components.ButtonPrimary
 import com.sethy.easypay.design.components.TextInput
 import com.sethy.easypay.design.components.WalletAmountCard
@@ -97,6 +101,7 @@ private fun SendMoneyContent(
     modifier: Modifier = Modifier
 ) {
     var choosingRecipient by rememberSaveable { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     if (choosingRecipient) {
         RecipientPicker(
@@ -131,7 +136,10 @@ private fun SendMoneyContent(
                     state.isAwaitingRetry -> "Retry transfer"
                     else -> "Send"
                 },
-                onClick = { onEvent(SendMoneyEvent.Send) },
+                onClick = {
+                    focusManager.clearFocus()
+                    onEvent(SendMoneyEvent.Send)
+                },
                 enabled = state.canSend,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             )
@@ -151,43 +159,33 @@ private fun SendMoneyContent(
             TransferRecipient(state.recipientPhone, showChevron = true, modifier = Modifier.padding(EasyPaySpacing.sm))
         }
 
-        Spacer(Modifier.weight(1f))
-
-        Surface(
+        val amountStyle = EasyPayTypography.homeDisplay.copy(fontSize = 30.sp)
+        OutlinedTextField(
+            value = state.amount,
+            onValueChange = { onEvent(SendMoneyEvent.AmountChanged(it)) },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(EasyPayRadius.lg),
-            color = SurfaceCard,
-            border = BorderStroke(1.5.dp, Primary)
-        ) {
-            Column(
-                modifier = Modifier.padding(EasyPaySpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(EasyPaySpacing.xxs)
-            ) {
-                Text("Amount", style = EasyPayTypography.bodySM, color = Ink)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.sm)
-                ) {
-                    AmountDisplay(
-                        amount = state.amount,
-                        modifier = Modifier.weight(1f),
-                        textStyle = EasyPayTypography.homeDisplay,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 34.sp)
-                    )
-                    Text("USD", style = EasyPayTypography.button, color = Ink)
+            label = { Text("Amount", style = EasyPayTypography.bodySM) },
+            placeholder = { Text("0.00", style = amountStyle) },
+            prefix = { Text("\$", style = amountStyle) },
+            suffix = { Text("USD", style = EasyPayTypography.button) },
+            supportingText = state.amountError?.let { error ->
+                {
+                    Text(error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
-            }
-        }
-
-        TransferFeeSummary(state.feeMinor, state.amountMinor + (state.feeMinor ?: 0), state.isFeeLoading)
-
-        SendAmountKeypad(
-            onKeyClick = { onEvent(SendMoneyEvent.KeypadKeyClicked(it)) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isLoading && !state.isAwaitingRetry
+            },
+            enabled = !state.isLoading && !state.isAwaitingRetry,
+            isError = state.amountError != null,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+            shape = RoundedCornerShape(EasyPayRadius.lg),
+            textStyle = amountStyle,
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Primary, unfocusedBorderColor = Primary)
         )
-    }
 
+        val total = state.amountMinor.takeIf { it > 0 }?.let { it + (state.feeMinor ?: 0) }
+        TransferFeeSummary(state.feeMinor, total, state.isFeeLoading)
+    }
 }
 
 @Composable
@@ -306,13 +304,15 @@ private fun RecipientPicker(
 }
 
 @Composable
-internal fun TransferFeeSummary(feeMinor: Long?, totalMinor: Long, isLoading: Boolean = false) {
+internal fun TransferFeeSummary(feeMinor: Long?, totalMinor: Long?, isLoading: Boolean = false) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(EasyPaySpacing.xxs)) {
         if (feeMinor == null) {
             Text(if (isLoading) "Loading transfer fee…" else "Transfer fee unavailable")
         } else {
             Text("Transfer fee: ${formatTransferUsd(feeMinor / 100.0)}", style = EasyPayTypography.bodySM)
-            Text("Total debit: ${formatTransferUsd(totalMinor / 100.0)}", style = EasyPayTypography.button)
+            if (totalMinor != null) {
+                Text("Total debit: ${formatTransferUsd(totalMinor / 100.0)}", style = EasyPayTypography.button)
+            }
         }
     }
 }

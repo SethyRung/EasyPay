@@ -1,9 +1,7 @@
 package com.sethy.easypay.ui.send
 
-import kotlin.math.roundToLong
-
 data class SendMoneyUiState(
-    val amount: String = "0",
+    val amount: String = "",
     val recipientPhone: String? = null,
     val balance: Double? = null,
     val isBalanceLoading: Boolean = true,
@@ -13,15 +11,21 @@ data class SendMoneyUiState(
     val isAwaitingRetry: Boolean = false,
     val errorMessage: String? = null
 ) {
-    val amountMinor: Long
-        get() = ((amount.toDoubleOrNull() ?: 0.0) * 100).roundToLong()
+    private val normalizedAmount = amount.trim().replace(',', '.')
+    private val parsedAmount = normalizedAmount.takeIf(TransferAmount::matches)?.toBigDecimalOrNull()
+    val amountMinor = parsedAmount?.movePointRight(2)?.longValueExact() ?: 0L
+    val amountError = if (parsedAmount == null && normalizedAmount.isNotEmpty() && normalizedAmount != ".") {
+        "Enter up to 8 digits before the decimal and 2 after."
+    } else {
+        null
+    }
 
     val canSend: Boolean
         get() = !isLoading && (!isFeeLoading || isAwaitingRetry) && recipientPhone != null && feeMinor != null && amountMinor > 0
 }
 
 sealed interface SendMoneyEvent {
-    data class KeypadKeyClicked(val key: String) : SendMoneyEvent
+    data class AmountChanged(val input: String) : SendMoneyEvent
     data class RecipientSelected(val phone: String) : SendMoneyEvent
     data object RefreshFee : SendMoneyEvent
     data object Send : SendMoneyEvent
@@ -35,6 +39,7 @@ data class TransferCompleted(
 )
 
 private val RecipientPhone = Regex("(?:\\+[1-9][0-9]{6,14}|[0-9]{7,15})")
+private val TransferAmount = Regex("""(?:[0-9]{1,8}(?:\.[0-9]{0,2})?|\.[0-9]{1,2})""")
 
 internal fun transferPhoneNumber(input: String): String? {
     val phone = input.filterNot { it.isWhitespace() || it in "-()" }

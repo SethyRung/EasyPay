@@ -80,7 +80,7 @@ class SendMoneyViewModel @Inject constructor(
         if (_state.value.isLoading || (_state.value.isAwaitingRetry && event != SendMoneyEvent.Send)) return
 
         when (event) {
-            is SendMoneyEvent.KeypadKeyClicked -> applyKey(event.key)
+            is SendMoneyEvent.AmountChanged -> _state.update { it.copy(amount = event.input, errorMessage = null) }
             is SendMoneyEvent.RecipientSelected -> {
                 val phone = transferPhoneNumber(event.phone) ?: return
                 _state.update { it.copy(recipientPhone = phone, errorMessage = null) }
@@ -90,17 +90,13 @@ class SendMoneyViewModel @Inject constructor(
         }
     }
 
-    private fun applyKey(key: String) {
-        _state.update { it.copy(amount = applyAmountKey(it.amount, key), errorMessage = null) }
-    }
-
     private fun sendMoney() {
         val current = _state.value
         val account = userId ?: return
         val recipient = current.recipientPhone ?: return
-        val amount = current.amount.toDoubleOrNull() ?: return
         val fee = current.feeMinor ?: return
         if (!current.canSend) return
+        val amount = current.amountMinor / 100.0
 
         _state.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
@@ -180,20 +176,5 @@ class SendMoneyViewModel @Inject constructor(
         }
         is IllegalStateException, is IllegalArgumentException -> true
         else -> ((error as? HttpException) ?: (error.cause as? HttpException))?.code() in listOf(400, 404, 422)
-    }
-
-    private fun applyAmountKey(amount: String, key: String): String = when (key) {
-        "⌫" -> if (amount.length > 1) amount.dropLast(1) else "0"
-        "." -> if (amount.contains(".")) amount else "$amount."
-        else -> {
-            val decimalLength = amount.substringAfter('.', "").length
-            when {
-                key.length != 1 || key[0] !in '0'..'9' -> amount
-                amount == "0" -> key
-                '.' in amount -> if (decimalLength >= 2) amount else amount + key
-                amount.length >= 8 -> amount
-                else -> amount + key
-            }
-        }
     }
 }

@@ -113,9 +113,6 @@ components:
   button-primary-active:
     backgroundColor: "{colors.primary-active}"
     textColor: "{colors.on-primary}"
-  keypad-key-pressed:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.ink}"
   promotion:
     backgroundColor: "#093577"
     textColor: "{colors.on-primary}"
@@ -131,7 +128,7 @@ Home sets the visual identity. A neutral canvas, a red balance card and dotted w
 
 ## Colors
 
-Use wallet red for the balance, financial summaries and primary actions. Use charcoal for regular icons and ink for headings. Keep most cards white on the gray canvas. Use pale red for pressed keypad keys and red rings for the account avatar.
+Use wallet red for the balance, financial summaries and primary actions. Use charcoal for regular icons and ink for headings. Keep most cards white on the gray canvas. Use a red ring for the account avatar.
 
 Use `#D3D3D3` for separators, `#E0DEE0` for the dot texture and `#858285` for control outlines. Preserve colors supplied by promotional imagery. Pair semantic green, amber or red with an icon or text label to communicate status.
 
@@ -170,8 +167,9 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the
   Store.
 - **Amounts** on Home, Top up, transaction details and checkout use the shared red card.
-- **Send money** uses a red Savings balance card, a recipient picker and an outlined amount on
-  white. Transfer confirmation uses a green check and a white receipt with the amount in red.
+- **Send money** uses a red Savings balance card, a recipient picker and an outlined amount
+  field on white that opens Android’s decimal keyboard. Transfer confirmation uses a green
+  check and a white receipt with the amount in red.
 - **Navigation** starts with Home’s shortcuts and toolbar and returns through the page’s Lucide Back control or the Android back gesture. Page titles use Geist Pixel Circle. Shared buttons and fields use Geist labels and a visible focus state.
 - **Profile and onboarding** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.
 - **Sign-in and sign-up** use a red header with rounded Doto titles, a white form panel,

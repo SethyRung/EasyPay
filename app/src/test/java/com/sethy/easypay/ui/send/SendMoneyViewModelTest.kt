@@ -76,10 +76,16 @@ class SendMoneyViewModelTest {
         assertEquals("0205550104", viewModel.state.value.recipientPhone)
         assertFalse(viewModel.state.value.canSend)
         viewModel.onEvent(SendMoneyEvent.RecipientSelected("not a phone"))
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("1"))
+        listOf("1.001", "1,234", "100000000", "-5", "1e2").forEach { input ->
+            viewModel.onEvent(SendMoneyEvent.AmountChanged(input))
+            assertFalse(viewModel.state.value.canSend)
+            assertTrue(viewModel.state.value.amountError != null)
+        }
+        viewModel.onEvent(SendMoneyEvent.AmountChanged(".05"))
+        assertEquals(5L, viewModel.state.value.amountMinor)
         assertTrue(viewModel.state.value.canSend)
 
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("⌫"))
+        viewModel.onEvent(SendMoneyEvent.AmountChanged(""))
         viewModel.onEvent(SendMoneyEvent.RecipientSelected("+1 (202) 555-0104"))
         assertEquals("+12025550104", viewModel.state.value.recipientPhone)
         assertFalse(viewModel.state.value.canSend)
@@ -90,7 +96,7 @@ class SendMoneyViewModelTest {
         val recipient = "+12025550104"
         whenever(getCurrentUser()).thenReturn(Result.success(user))
         whenever(getBalance()).thenReturn(Result.success(947.0))
-        whenever(sendMoney(eq(recipient), eq(25.0), isNull(), any(), eq(200L))).thenReturn(
+        whenever(sendMoney(eq(recipient), eq(25.10), isNull(), any(), eq(200L))).thenReturn(
             Result.success(
                 Transaction(
                     id = "transfer-1",
@@ -106,8 +112,7 @@ class SendMoneyViewModelTest {
         viewModel.state.first { !it.isFeeLoading }
         viewModel.onEvent(SendMoneyEvent.RecipientSelected("+12025550103"))
         viewModel.onEvent(SendMoneyEvent.RecipientSelected("+1 202 555 0104"))
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("2"))
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("5"))
+        viewModel.onEvent(SendMoneyEvent.AmountChanged("25,10"))
         assertTrue(viewModel.state.value.canSend)
 
         viewModel.effect.test {
@@ -116,7 +121,7 @@ class SendMoneyViewModelTest {
             assertEquals(TransferCompleted(recipient, 24.99, 200, 2699), awaitItem())
             expectNoEvents()
         }
-        verify(sendMoney).invoke(eq(recipient), eq(25.0), isNull(), any(), eq(200L))
+        verify(sendMoney).invoke(eq(recipient), eq(25.10), isNull(), any(), eq(200L))
     }
 
     @Test
@@ -133,7 +138,7 @@ class SendMoneyViewModelTest {
         val viewModel = viewModel(store)
         viewModel.state.first { !it.isFeeLoading && !it.isBalanceLoading }
         viewModel.onEvent(SendMoneyEvent.RecipientSelected(recipient))
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("1"))
+        viewModel.onEvent(SendMoneyEvent.AmountChanged("1"))
         viewModel.onEvent(SendMoneyEvent.Send)
 
         val state = viewModel.state.first { it.feeMinor == 250L && !it.isFeeLoading }
@@ -160,7 +165,7 @@ class SendMoneyViewModelTest {
         val first = viewModel()
         first.state.first { !it.isFeeLoading }
         first.onEvent(SendMoneyEvent.RecipientSelected(recipient))
-        first.onEvent(SendMoneyEvent.KeypadKeyClicked("1"))
+        first.onEvent(SendMoneyEvent.AmountChanged("1"))
         first.onEvent(SendMoneyEvent.Send)
         first.state.first { it.isAwaitingRetry }
 
@@ -172,7 +177,7 @@ class SendMoneyViewModelTest {
 
         val restored = viewModel(store)
         restored.state.first { it.isAwaitingRetry }
-        restored.onEvent(SendMoneyEvent.KeypadKeyClicked("2"))
+        restored.onEvent(SendMoneyEvent.AmountChanged("2"))
         restored.effect.test {
             restored.onEvent(SendMoneyEvent.Send)
             assertEquals(TransferCompleted(recipient, 1.0, 200, 300), awaitItem())
@@ -194,7 +199,7 @@ class SendMoneyViewModelTest {
         assertTrue(directory.delete())
 
         viewModel.onEvent(SendMoneyEvent.RecipientSelected("+12025550104"))
-        viewModel.onEvent(SendMoneyEvent.KeypadKeyClicked("1"))
+        viewModel.onEvent(SendMoneyEvent.AmountChanged("1"))
         viewModel.onEvent(SendMoneyEvent.Send)
         val state = viewModel.state.first { it.errorMessage != null }
 
