@@ -20,7 +20,6 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
-import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -132,38 +131,22 @@ class DefaultWalletRepositoryTest {
     // ─── createTransfer ─────────────────────────────────────────────────────
 
     @Test
-    fun `createTransfer generates idempotencyKey and forwards to data source`() = runTest {
-        whenever(walletDataSource.createTransfer(any(), any(), any(), any<String>()))
+    fun create_transfer_forwards_attempt_key_and_quoted_fee() = runTest {
+        whenever(walletDataSource.createTransfer("+1234567890", 50.0, "attempt", "lunch", 200))
             .thenReturn(Result.success(testTransaction))
 
-        val repo = createRepository()
-        val result = repo.createTransfer("+1234567890", 50.0, "lunch")
+        val result = createRepository().createTransfer("+1234567890", 50.0, "lunch", "attempt", 200)
 
         assertTrue(result.isSuccess)
-        val captor = argumentCaptor<String>()
-        verify(walletDataSource).createTransfer(
-            org.mockito.kotlin.eq("+1234567890"),
-            org.mockito.kotlin.eq(50.0),
-            captor.capture(),
-            org.mockito.kotlin.eq("lunch")
-        )
-        // Verify the captured idempotencyKey is a valid UUID
-        val key = captor.firstValue
-        assertTrue("idempotencyKey should be a non-blank UUID, got '$key'", key.isNotBlank())
-        try {
-            java.util.UUID.fromString(key)
-        } catch (e: IllegalArgumentException) {
-            org.junit.Assert.fail("idempotencyKey is not a valid UUID: $key")
-        }
+        verify(walletDataSource).createTransfer("+1234567890", 50.0, "attempt", "lunch", 200)
     }
 
     @Test
-    fun `createTransfer propagates failure`() = runTest {
-        whenever(walletDataSource.createTransfer(any(), any(), any(), org.mockito.kotlin.isNull()))
+    fun create_transfer_propagates_failure() = runTest {
+        whenever(walletDataSource.createTransfer("+1234567890", 50.0, "attempt", null, 200))
             .thenReturn(Result.failure(Exception("Insufficient balance")))
 
-        val repo = createRepository()
-        val result = repo.createTransfer("+1", 50.0, null)
+        val result = createRepository().createTransfer("+1234567890", 50.0, null, "attempt", 200)
 
         assertTrue(result.isFailure)
         assertEquals("Insufficient balance", result.exceptionOrNull()?.message)

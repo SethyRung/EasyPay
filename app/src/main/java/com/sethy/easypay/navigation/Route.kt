@@ -1,5 +1,7 @@
 package com.sethy.easypay.navigation
 
+import android.net.Uri
+
 sealed class Route(val route: String) {
     data object Onboarding : Route("onboarding")
     data object Login : Route("login")
@@ -11,15 +13,12 @@ sealed class Route(val route: String) {
     data object TopUp : Route("topUp")
     data object BridgeEventLog : Route("bridgeEventLog")
 
-    data object SendMoney : Route("sendMoney?recipientName={recipientName}") {
-        fun create(recipientName: String = "Nayantara V") =
-            "sendMoney?recipientName=$recipientName"
-    }
+    data object SendMoney : Route("sendMoney")
 
     data object TransferSuccess :
-        Route("transferSuccess?recipientName={recipientName}&amount={amount}") {
-        fun create(recipientName: String, amount: Double) =
-            "transferSuccess?recipientName=$recipientName&amount=$amount"
+        Route("transferSuccess?recipientPhone={recipientPhone}&amount={amount}&feeMinor={feeMinor}&totalDebitMinor={totalDebitMinor}") {
+        fun create(recipientPhone: String, amount: Double, feeMinor: Long, totalDebitMinor: Long) =
+            "transferSuccess?recipientPhone=${Uri.encode(recipientPhone)}&amount=$amount&feeMinor=$feeMinor&totalDebitMinor=$totalDebitMinor"
     }
 
     data object TransactionDetail : Route("transactionDetail/{id}") {

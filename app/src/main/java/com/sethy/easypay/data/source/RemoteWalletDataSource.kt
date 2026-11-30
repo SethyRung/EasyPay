@@ -50,13 +50,18 @@ class RemoteWalletDataSource @Inject constructor(
         walletApi.getTransfer(id)
     }.map { it.toTransaction() }
 
+    override suspend fun getTransferFeeMinor(): Result<Long> = safeApiCall {
+        walletApi.getTransferFee()
+    }.map { it.feeMinor }
+
     override suspend fun createTransfer(
         recipientPhone: String,
         amount: Double,
         idempotencyKey: String,
-        note: String?
+        note: String?,
+        expectedFeeMinor: Long?
     ): Result<Transaction> = safeApiCall {
-        walletApi.createTransfer(CreateTransferDto(recipientPhone, amount, idempotencyKey, note))
+        walletApi.createTransfer(CreateTransferDto(recipientPhone, amount, idempotencyKey, note, expectedFeeMinor))
     }.map { it.toTransaction() }
 
     override suspend fun payBill(

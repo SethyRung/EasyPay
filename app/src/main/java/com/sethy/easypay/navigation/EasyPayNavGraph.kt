@@ -46,8 +46,8 @@ import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
 import com.sethy.easypay.ui.screens.notifications.NotificationsScreen
 import com.sethy.easypay.ui.screens.profile.ProfileScreen
-import com.sethy.easypay.ui.screens.send.SendMoneyScreen
-import com.sethy.easypay.ui.screens.send.TransferSuccessScreen
+import com.sethy.easypay.ui.send.SendMoneyScreen
+import com.sethy.easypay.ui.send.TransferSuccessScreen
 import com.sethy.easypay.ui.screens.settings.SettingsScreen
 import com.sethy.easypay.ui.screens.transactions.TransactionDetailScreen
 import com.sethy.easypay.ui.screens.wallet.TopUpScreen
@@ -67,6 +67,7 @@ fun EasyPayNavGraph(
     val activeRoute = currentRoute ?: startDestination
     val entryRoute = activeRoute == Route.Onboarding.route ||
         activeRoute == Route.Login.route || activeRoute == Route.Signup.route
+    val transferRoute = activeRoute == Route.SendMoney.route || activeRoute == Route.TransferSuccess.route
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
@@ -79,7 +80,7 @@ fun EasyPayNavGraph(
             if (activeRoute == Route.Home.route) WindowInsetsSides.Horizontal
             else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
-        containerColor = if (entryRoute) SurfaceCard else Canvas
+        containerColor = if (entryRoute || transferRoute) SurfaceCard else Canvas
     ) { padding ->
         NavHost(
             navController = navController,
@@ -166,7 +167,11 @@ fun EasyPayNavGraph(
             ) {
                 HomeScreen(
                     isOfflineReview = onExitOfflineReview != null,
-                    onNavigateToSendMoney = { navController.navigate(Route.SendMoney.create()) },
+                    onNavigateToSendMoney = {
+                        navController.navigate(Route.SendMoney.route) {
+                            launchSingleTop = true
+                        }
+                    },
                     onNavigateToTransactionDetail = { id ->
                         navController.navigate(Route.TransactionDetail.create(id))
                     },
@@ -265,23 +270,21 @@ fun EasyPayNavGraph(
 
             composable(
                 route = Route.SendMoney.route,
-                arguments = listOf(
-                    navArgument("recipientName") {
-                        type = NavType.StringType
-                        defaultValue = "Nayantara V"
-                        nullable = true
-                    }
-                ),
                 enterTransition = { slideUpEnter() },
                 exitTransition = { slideDownExit() },
                 popEnterTransition = { slideUpEnter() },
                 popExitTransition = { slideDownExit() }
-            ) { backStackEntry ->
-                val recipientName = backStackEntry.arguments?.getString("recipientName") ?: "Nayantara V"
+            ) {
                 SendMoneyScreen(
-                    recipientName = recipientName,
-                    onNavigateToTransferSuccess = { recipient, amount ->
-                        navController.navigate(Route.TransferSuccess.create(recipient, amount))
+                    modifier = Modifier.consumeWindowInsets(padding),
+                    onNavigateToTransferSuccess = { transfer ->
+                        navController.navigate(
+                            Route.TransferSuccess.create(
+                                transfer.recipientPhone, transfer.amount, transfer.feeMinor, transfer.totalDebitMinor
+                            )
+                        ) {
+                            popUpTo(Route.SendMoney.route) { inclusive = true }
+                        }
                     },
                     onBackClick = { navController.popBackStack() }
                 )
@@ -290,26 +293,30 @@ fun EasyPayNavGraph(
             composable(
                 route = Route.TransferSuccess.route,
                 arguments = listOf(
-                    navArgument("recipientName") { type = NavType.StringType },
-                    navArgument("amount") { type = NavType.FloatType }
+                    navArgument("recipientPhone") { type = NavType.StringType },
+                    navArgument("amount") { type = NavType.StringType },
+                    navArgument("feeMinor") { type = NavType.LongType },
+                    navArgument("totalDebitMinor") { type = NavType.LongType }
                 ),
                 enterTransition = { scaleFadeEnter() },
                 exitTransition = { fadeOut(tween(SLIDE_DURATION)) },
                 popEnterTransition = { scaleFadeEnter() },
                 popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
             ) { backStackEntry ->
-                val recipientName = backStackEntry.arguments?.getString("recipientName") ?: ""
-                val amount = backStackEntry.arguments?.getFloat("amount")?.toDouble() ?: 0.0
+                val args = requireNotNull(backStackEntry.arguments)
+                val recipientPhone = requireNotNull(args.getString("recipientPhone"))
+                val amount = requireNotNull(args.getString("amount")).toDouble()
                 TransferSuccessScreen(
-                    recipientName = recipientName,
+                    modifier = Modifier.consumeWindowInsets(padding),
+                    recipientPhone = recipientPhone,
                     amount = amount,
+                    feeMinor = args.getLong("feeMinor"),
+                    totalDebitMinor = args.getLong("totalDebitMinor"),
                     onDone = {
-                        navController.navigate(Route.Home.route) {
-                            popUpTo(Route.Home.route) { inclusive = true }
-                        }
+                        navController.popBackStack(Route.Home.route, inclusive = false)
                     },
                     onTransferMore = {
-                        navController.navigate(Route.SendMoney.create()) {
+                        navController.navigate(Route.SendMoney.route) {
                             popUpTo(Route.Home.route)
                         }
                     }

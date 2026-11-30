@@ -26,23 +26,23 @@ class SendMoneyUseCaseTest {
 
     @Test
     fun `invoke returns success when transfer succeeds`() = runTest {
-        whenever(walletRepository.createTransfer("+1234567890", 50.0, null))
+        whenever(walletRepository.createTransfer("+1234567890", 50.0, null, "attempt"))
             .thenReturn(Result.success(testTransaction))
 
-        val result = sendMoneyUseCase("+1234567890", 50.0)
+        val result = sendMoneyUseCase("+1234567890", 50.0, idempotencyKey = "attempt")
 
         assertTrue(result.isSuccess)
         assertEquals(testTransaction, result.getOrNull())
-        verify(walletRepository).createTransfer("+1234567890", 50.0, null)
+        verify(walletRepository).createTransfer("+1234567890", 50.0, null, "attempt")
     }
 
     @Test
     fun `invoke returns failure when insufficient balance`() = runTest {
         val exception = Exception("Insufficient balance")
-        whenever(walletRepository.createTransfer("+1234567890", 10_000.0, null))
+        whenever(walletRepository.createTransfer("+1234567890", 10_000.0, null, "attempt"))
             .thenReturn(Result.failure(exception))
 
-        val result = sendMoneyUseCase("+1234567890", 10_000.0)
+        val result = sendMoneyUseCase("+1234567890", 10_000.0, idempotencyKey = "attempt")
 
         assertTrue(result.isFailure)
         assertEquals("Insufficient balance", result.exceptionOrNull()?.message)
@@ -50,12 +50,12 @@ class SendMoneyUseCaseTest {
 
     @Test
     fun `invoke passes note through to repository`() = runTest {
-        whenever(walletRepository.createTransfer("+1234567890", 25.0, "dinner"))
+        whenever(walletRepository.createTransfer("+1234567890", 25.0, "dinner", "attempt"))
             .thenReturn(Result.success(testTransaction))
 
-        val result = sendMoneyUseCase("+1234567890", 25.0, "dinner")
+        val result = sendMoneyUseCase("+1234567890", 25.0, "dinner", "attempt")
 
         assertTrue(result.isSuccess)
-        verify(walletRepository).createTransfer("+1234567890", 25.0, "dinner")
+        verify(walletRepository).createTransfer("+1234567890", 25.0, "dinner", "attempt")
     }
 }

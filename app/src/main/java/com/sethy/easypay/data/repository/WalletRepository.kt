@@ -8,12 +8,15 @@ import com.sethy.easypay.data.source.TopUp
 interface WalletRepository {
     suspend fun getCurrentUser(): Result<User>
     suspend fun getBalance(): Result<Double>
+    suspend fun getTransferFeeMinor(): Result<Long>
     suspend fun getTransactions(limit: Int = 10, offset: Int = 0): Result<List<Transaction>>
     suspend fun getTransfer(id: String): Result<Transaction>
     suspend fun createTransfer(
         recipientPhone: String,
         amount: Double,
-        note: String?
+        note: String?,
+        idempotencyKey: String,
+        expectedFeeMinor: Long? = null
     ): Result<Transaction>
     suspend fun payBill(
         billerCode: String,

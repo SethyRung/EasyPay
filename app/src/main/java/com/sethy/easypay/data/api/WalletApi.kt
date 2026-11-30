@@ -10,6 +10,7 @@ import com.sethy.easypay.data.dto.TopUpRequest
 import com.sethy.easypay.data.dto.TopUpResponse
 import com.sethy.easypay.data.dto.TransactionResponse
 import com.sethy.easypay.data.dto.TransactionsListResponse
+import com.sethy.easypay.data.dto.TransferFeeResponse
 import com.sethy.easypay.data.dto.TransferReceiptDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -26,6 +27,9 @@ interface WalletApi {
         @Query("limit") limit: Int = 10,
         @Query("offset") offset: Int = 0
     ): ApiResponse<TransactionsListResponse>
+
+    @GET("transfers/fee")
+    suspend fun getTransferFee(): ApiResponse<TransferFeeResponse>
 
     @POST("transfers")
     suspend fun createTransfer(@Body request: CreateTransferDto): ApiResponse<TransferReceiptDto>

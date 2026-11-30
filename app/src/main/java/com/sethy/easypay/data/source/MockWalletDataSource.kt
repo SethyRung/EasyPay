@@ -76,18 +76,25 @@ class MockWalletDataSource @Inject constructor(
         }
     }
 
+    override suspend fun getTransferFeeMinor(): Result<Long> = Result.success(0L)
+
     override suspend fun createTransfer(
         recipientPhone: String,
         amount: Double,
         idempotencyKey: String,
-        note: String?
+        note: String?,
+        expectedFeeMinor: Long?
     ): Result<Transaction> {
         ensureLoaded()
+        transactions.firstOrNull { it.id == idempotencyKey }?.let { return Result.success(it) }
+        if (expectedFeeMinor != null && expectedFeeMinor != 0L) {
+            return Result.failure(IllegalArgumentException("Transfer fee changed"))
+        }
         if (amount > balance) {
             return Result.failure(IllegalStateException("Insufficient balance"))
         }
         val transaction = Transaction(
-            id = UUID.randomUUID().toString(),
+            id = idempotencyKey,
             recipientName = recipientPhone,
             amount = amount,
             type = TransactionType.SENT,

@@ -6,7 +6,6 @@ import com.sethy.easypay.data.model.User
 import com.sethy.easypay.data.source.BillPayment
 import com.sethy.easypay.data.source.TopUp
 import com.sethy.easypay.data.source.WalletDataSource
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -23,6 +22,8 @@ class DefaultWalletRepository @Inject constructor(
 
     override suspend fun getBalance(): Result<Double> = walletDataSource.getBalance()
 
+    override suspend fun getTransferFeeMinor(): Result<Long> = walletDataSource.getTransferFeeMinor()
+
     override suspend fun getTransactions(
         limit: Int,
         offset: Int
@@ -34,12 +35,15 @@ class DefaultWalletRepository @Inject constructor(
     override suspend fun createTransfer(
         recipientPhone: String,
         amount: Double,
-        note: String?
+        note: String?,
+        idempotencyKey: String,
+        expectedFeeMinor: Long?
     ): Result<Transaction> = walletDataSource.createTransfer(
         recipientPhone = recipientPhone,
         amount = amount,
-        idempotencyKey = UUID.randomUUID().toString(),
-        note = note
+        idempotencyKey = idempotencyKey,
+        note = note,
+        expectedFeeMinor = expectedFeeMinor
     )
 
     override suspend fun payBill(

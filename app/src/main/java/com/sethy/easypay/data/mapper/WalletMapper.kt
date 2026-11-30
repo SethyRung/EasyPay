@@ -37,7 +37,9 @@ fun TransferReceiptDto.toTransaction(): Transaction = Transaction(
     timestamp = parseDateToMillis(createdAt),
     avatarUrl = null,
     description = note ?: "Transfer $id",
-    status = TransactionStatus.COMPLETED
+    status = TransactionStatus.COMPLETED,
+    feeMinor = feeMinor,
+    totalDebitMinor = totalDebitMinor
 )
 
 fun NotificationResponse.toNotification(): Notification = Notification(

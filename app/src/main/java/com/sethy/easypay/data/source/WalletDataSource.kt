@@ -22,13 +22,15 @@ interface WalletDataSource {
     fun setCurrentUser(user: User)
     suspend fun getUser(): Result<User>
     suspend fun getBalance(): Result<Double>
+    suspend fun getTransferFeeMinor(): Result<Long>
     suspend fun getTransactions(limit: Int, offset: Int): Result<List<Transaction>>
     suspend fun getTransfer(id: String): Result<Transaction>
     suspend fun createTransfer(
         recipientPhone: String,
         amount: Double,
         idempotencyKey: String,
-        note: String?
+        note: String?,
+        expectedFeeMinor: Long? = null
     ): Result<Transaction>
     suspend fun payBill(
         billerCode: String,

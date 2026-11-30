@@ -79,16 +79,18 @@ fun ButtonSecondary(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    borderColor: Color = Hairline,
+    containerColor: Color = Canvas
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = EasyPayDimens.buttonHeight),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, Hairline),
+        border = BorderStroke(1.dp, if (enabled) borderColor else Hairline),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Canvas,
+            containerColor = containerColor,
             contentColor = Ink,
             disabledContainerColor = Canvas.copy(alpha = 0.5f),
             disabledContentColor = Muted

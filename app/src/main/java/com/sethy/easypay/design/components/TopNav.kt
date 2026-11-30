@@ -13,6 +13,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowLeft
@@ -26,11 +31,22 @@ fun TopNav(
     showBackButton: Boolean = false,
     onBackClick: () -> Unit = {},
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = Canvas,
+    titleStyle: TextStyle? = null,
+    backEnabled: Boolean = true
 ) {
     TopAppBar(
         title = {
-            if (title != null) {
+            if (title != null && titleStyle != null) {
+                Text(
+                    text = title,
+                    style = titleStyle,
+                    modifier = Modifier.semantics { heading() },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else if (title != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BrandMark(size = 24.dp, tint = Ink)
                     Spacer(modifier = Modifier.width(EasyPaySpacing.sm))
@@ -42,11 +58,11 @@ fun TopNav(
         },
         navigationIcon = {
             if (showBackButton) {
-                IconButton(onClick = onBackClick) {
+                IconButton(onClick = onBackClick, enabled = backEnabled) {
                     Icon(
                         imageVector = Lucide.ArrowLeft,
                         contentDescription = "Back",
-                        tint = Ink
+                        tint = if (backEnabled) Ink else Muted
                     )
                 }
             }
@@ -54,7 +70,7 @@ fun TopNav(
         actions = actions,
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Canvas,
+            containerColor = containerColor,
             titleContentColor = Ink,
             navigationIconContentColor = Ink,
             actionIconContentColor = Ink

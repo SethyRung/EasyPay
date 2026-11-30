@@ -15,7 +15,9 @@ data class Transaction(
     @SerialName("avatarUrl")
     val avatarUrl: String? = null,
     val description: String = "",
-    val status: TransactionStatus = TransactionStatus.COMPLETED
+    val status: TransactionStatus = TransactionStatus.COMPLETED,
+    val feeMinor: Long = 0,
+    val totalDebitMinor: Long? = null
 )
 
 @Serializable

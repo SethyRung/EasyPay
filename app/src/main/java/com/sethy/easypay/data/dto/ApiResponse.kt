@@ -17,6 +17,26 @@ data class Status(
     val requestTime: Long
 )
 
+enum class ApiResponseCode(val value: String) {
+    Success("SUCCESS"),
+    Error("ERROR"),
+    NotFound("NOT_FOUND"),
+    ValidationError("VALIDATION_ERROR"),
+    Unauthorized("UNAUTHORIZED"),
+    Forbidden("FORBIDDEN"),
+    InvalidRequest("INVALID_REQUEST"),
+    InternalError("INTERNAL_ERROR"),
+    InsufficientBalance("INSUFFICIENT_BALANCE"),
+    PaymentDeclined("PAYMENT_DECLINED"),
+    UserCancelled("USER_CANCELLED"),
+    DuplicateRequest("DUPLICATE_REQUEST");
+
+    companion object {
+        fun fromValue(value: String): ApiResponseCode? =
+            entries.find { it.value == value }
+    }
+}
+
 @Serializable
 data class Meta(
     val total: Int,

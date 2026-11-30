@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,7 +23,8 @@ fun AmountDisplay(
     modifier: Modifier = Modifier,
     textStyle: TextStyle = EasyPayTypography.displayMD,
     prefix: String = "$",
-    color: Color = Ink
+    color: Color = Ink,
+    autoSize: TextAutoSize? = null
 ) {
     AnimatedContent(
         targetState = amount,
@@ -45,7 +47,9 @@ fun AmountDisplay(
         Text(
             text = "$prefix$targetAmount",
             style = textStyle,
-            color = color
+            color = color,
+            maxLines = if (autoSize == null) Int.MAX_VALUE else 1,
+            autoSize = autoSize
         )
     }
 }

@@ -7,9 +7,13 @@ import javax.inject.Inject
 class SendMoneyUseCase @Inject constructor(
     private val walletRepository: WalletRepository
 ) {
+    suspend fun getFeeMinor(): Result<Long> = walletRepository.getTransferFeeMinor()
+
     suspend operator fun invoke(
         recipientPhone: String,
         amount: Double,
-        note: String? = null
-    ): Result<Transaction> = walletRepository.createTransfer(recipientPhone, amount, note)
+        note: String? = null,
+        idempotencyKey: String,
+        expectedFeeMinor: Long? = null
+    ): Result<Transaction> = walletRepository.createTransfer(recipientPhone, amount, note, idempotencyKey, expectedFeeMinor)
 }

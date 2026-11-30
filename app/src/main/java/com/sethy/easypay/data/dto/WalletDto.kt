@@ -33,8 +33,12 @@ data class CreateTransferDto(
     val recipientPhone: String,
     val amount: Double,
     val idempotencyKey: String,
-    val note: String? = null
+    val note: String? = null,
+    val expectedFeeMinor: Long? = null
 )
+
+@Serializable
+data class TransferFeeResponse(val feeMinor: Long)
 
 @Serializable
 data class TransferReceiptDto(
