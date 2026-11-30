@@ -66,7 +66,7 @@ components:
     textColor: "{colors.muted}"
     typography: "{typography.caption}"
   dashboard-panel:
-    backgroundColor: "{colors.panel}"
+    backgroundColor: "#F4F4F4"
     textColor: "{colors.ink}"
     rounded: "{rounded.panel}"
   wallet-amount:
@@ -124,7 +124,7 @@ components:
 
 ## Overview
 
-Home sets the visual identity. A neutral canvas, a red balance card and dotted white shortcuts give the wallet its hierarchy. Carry that identity into the rest of the app through shared colors, type, shapes and Lucide icons. Keep each screen organized around its own task.
+Home sets the visual identity. A white canvas, a red balance card and dotted white shortcuts give the wallet its hierarchy. Carry that identity into the rest of the app through shared colors, type, shapes and Lucide icons. Keep each screen organized around its own task.
 
 ## Colors
 
@@ -145,7 +145,7 @@ The YAML dimensions use `px` for format compatibility. Read them as `dp` on Andr
 
 ## Elevation & Depth
 
-Use flat surfaces, rounded clips and hairlines to define groups. Home's dashboard panel fades from canvas to panel gray with a 1 dp shadow. Apply the dot pattern to shortcut tiles, icon wells and introductory surfaces. Use smooth surfaces behind forms, dense details and transaction lists.
+Use flat surfaces, rounded clips and hairlines to define groups. Home's dashboard panel fades from white to very light gray with a 1 dp shadow. Apply the dot pattern to shortcut tiles, icon wells and introductory surfaces. Use smooth surfaces behind forms, dense details and transaction lists.
 
 ## Shapes
 

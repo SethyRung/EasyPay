@@ -17,7 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowLeftRight
 import com.composables.icons.lucide.CalendarDays
@@ -38,32 +41,38 @@ import com.sethy.easypay.ui.components.WalletShortcutTile
 
 @Composable
 internal fun WalletShortcuts(onMiniApps: () -> Unit) {
+    val shortcutShadow = Modifier.dropShadow(
+        shape = RoundedCornerShape(EasyPayRadius.tile),
+        shadow = Shadow(radius = 4.dp, offset = DpOffset(0.dp, 1.dp), alpha = 0.05f)
+    )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WalletShortcutTile("Accounts", Lucide.Wallet, Modifier.weight(1f))
-            WalletShortcutTile("Cards", Lucide.CreditCard, Modifier.weight(1f))
-            WalletShortcutTile("Payments", Lucide.CircleDollarSign, Modifier.weight(1f))
+            val tileModifier = Modifier.weight(1f).then(shortcutShadow)
+            WalletShortcutTile("Accounts", Lucide.Wallet, tileModifier)
+            WalletShortcutTile("Cards", Lucide.CreditCard, tileModifier)
+            WalletShortcutTile("Payments", Lucide.CircleDollarSign, tileModifier)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WalletShortcutTile("Mini Apps", Lucide.LayoutGrid, Modifier.weight(1f), onClick = onMiniApps)
-            WalletShortcutTile("Favorites", Lucide.Heart, Modifier.weight(1f))
-            WalletShortcutTile("Transfers", Lucide.ArrowLeftRight, Modifier.weight(1f))
+            val tileModifier = Modifier.weight(1f).then(shortcutShadow)
+            WalletShortcutTile("Mini Apps", Lucide.LayoutGrid, tileModifier, onClick = onMiniApps)
+            WalletShortcutTile("Favorites", Lucide.Heart, tileModifier)
+            WalletShortcutTile("Transfers", Lucide.ArrowLeftRight, tileModifier)
         }
         HorizontalDivider(color = Hairline)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ShortcutChip("Gift Zone", Lucide.Gift)
-            ShortcutChip("Auto-Payments", Lucide.CalendarDays)
-            ShortcutChip("Calendar", Lucide.CalendarDays)
+            ShortcutChip("Gift Zone", Lucide.Gift, shortcutShadow)
+            ShortcutChip("Auto-Payments", Lucide.CalendarDays, shortcutShadow)
+            ShortcutChip("Calendar", Lucide.CalendarDays, shortcutShadow)
         }
     }
 }
 
 @Composable
-private fun ShortcutChip(label: String, icon: ImageVector) {
-    Surface(shape = RoundedCornerShape(EasyPayRadius.tile), color = SurfaceCard) {
+private fun ShortcutChip(label: String, icon: ImageVector, modifier: Modifier) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(EasyPayRadius.tile), color = SurfaceCard) {
         Row(
             modifier = Modifier.heightIn(min = 48.dp).dotTexture()
                 .padding(horizontal = 18.dp, vertical = 6.dp),

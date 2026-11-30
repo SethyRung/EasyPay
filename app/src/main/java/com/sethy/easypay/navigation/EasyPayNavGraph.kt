@@ -83,7 +83,7 @@ fun EasyPayNavGraph(
             if (activeRoute == Route.Home.route) WindowInsetsSides.Horizontal
             else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
-        containerColor = if (entryRoute || transferRoute) SurfaceCard else Canvas
+        containerColor = if (entryRoute || transferRoute || activeRoute == Route.Home.route) SurfaceCard else Canvas
     ) { padding ->
         NavHost(
             navController = navController,

@@ -49,12 +49,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
-import com.sethy.easypay.design.SurfaceSoft
+import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.ui.components.TransactionItem
 import com.sethy.easypay.ui.home.components.HomeProfileAvatar
 import com.sethy.easypay.ui.home.components.HomePromotions
@@ -107,7 +106,7 @@ fun HomeScreen(
     }
 
     Box(
-        modifier = modifier.fillMaxSize().background(Canvas),
+        modifier = modifier.fillMaxSize().background(SurfaceCard),
         contentAlignment = Alignment.TopCenter
     ) {
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -132,7 +131,7 @@ fun HomeScreen(
                     val panelShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
                     Column(
                         modifier = Modifier.fillMaxWidth().shadow(1.dp, panelShape)
-                            .background(Brush.verticalGradient(listOf(Canvas, SurfaceSoft)))
+                            .background(Brush.verticalGradient(listOf(SurfaceCard, Color(0xFFF4F4F4))))
                             .padding(horizontal = 16.dp)
                             .padding(bottom = 18.dp)
                     ) {
