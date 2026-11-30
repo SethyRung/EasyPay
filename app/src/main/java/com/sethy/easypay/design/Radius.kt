@@ -11,7 +11,7 @@ object EasyPayRadius {
     val md = 14.dp
     val wallet = 17.dp
     val tile = 18.dp
-    val lg = 12.dp
+    val lg = 20.dp
     val xl = 16.dp
     val pill = 9999.dp
 }

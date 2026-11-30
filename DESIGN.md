@@ -176,7 +176,11 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
 - **Profile and onboarding** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.
 - **Sign-in and sign-up** use a red header with rounded Doto titles, a white form panel,
   separate rounded fields, and the account switch below.
-- **Notifications, settings and calendar** use neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
+- **Notifications** slides up over dimmed Home. The light sheet has a drag handle, Material 3
+  primary tabs with a sliding red pill on a white track, and white notification cards grouped by date.
+  Tabs are My Alerts, Transactions, and Announcements. My Alerts opens by default. Unread cards
+  have a red indicator. Empty tabs center a muted bell and a “No Notifications” message below the tabs.
+- **Settings and calendar** use neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
 
 ## Do's and Don'ts
 

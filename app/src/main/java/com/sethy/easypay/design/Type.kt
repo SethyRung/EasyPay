@@ -25,7 +25,13 @@ val GeistMono = FontFamily(
     Font(R.font.geist_mono_semibold, FontWeight.SemiBold)
 )
 
+private val GeistPixelCircle = FontFamily(Font(R.font.geist_pixel_circle))
+
 object EasyPayTypography {
+    val pixelTitle = TextStyle(
+        fontFamily = GeistPixelCircle,
+        fontSize = 22.sp
+    )
     val homeDisplay = TextStyle(
         fontFamily = FontFamily(Font(R.font.doto)),
         fontSize = 34.sp
@@ -59,8 +65,8 @@ object EasyPayTypography {
         letterSpacing = (-0.3).sp
     )
     val titleLG = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Medium,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         lineHeight = 28.6.sp,
         letterSpacing = 0.sp

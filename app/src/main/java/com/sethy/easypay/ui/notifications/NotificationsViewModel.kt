@@ -1,14 +1,10 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.notifications
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethy.easypay.data.model.NotificationType
 import com.sethy.easypay.domain.usecase.GetNotificationsUseCase
 import com.sethy.easypay.domain.usecase.MarkNotificationReadUseCase
-import com.sethy.easypay.ui.state.NotificationTab
-import com.sethy.easypay.ui.state.NotificationsEffect
-import com.sethy.easypay.ui.state.NotificationsEvent
-import com.sethy.easypay.ui.state.NotificationsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -31,10 +27,6 @@ class NotificationsViewModel @Inject constructor(
     private val _effect = Channel<NotificationsEffect>(Channel.BUFFERED)
     val effect: Flow<NotificationsEffect> = _effect.receiveAsFlow()
 
-    init {
-        load()
-    }
-
     fun onEvent(event: NotificationsEvent) {
         when (event) {
             NotificationsEvent.Load -> load()
@@ -42,15 +34,15 @@ class NotificationsViewModel @Inject constructor(
                 _state.value = _state.value.copy(selectedTab = event.tab)
             }
             is NotificationsEvent.NotificationClicked -> {
-                markAsRead(event.id)
-                viewModelScope.launch {
-                    _effect.send(NotificationsEffect.NavigateToTransactionDetail(event.id))
+                val notification = _state.value.notifications.firstOrNull { it.id == event.id } ?: return
+                if (!notification.isRead) markAsRead(event.id)
+                if (notification.type == NotificationType.RECEIPT) {
+                    viewModelScope.launch {
+                        _effect.send(NotificationsEffect.NavigateToTransactionDetail(event.id))
+                    }
                 }
             }
             NotificationsEvent.MarkAllRead -> markAllAsRead()
-            NotificationsEvent.Back -> viewModelScope.launch {
-                _effect.send(NotificationsEffect.NavigateBack)
-            }
             NotificationsEvent.DismissError -> {
                 _state.value = _state.value.copy(errorMessage = null)
             }

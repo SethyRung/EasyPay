@@ -24,6 +24,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -40,11 +43,11 @@ import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
 import com.sethy.easypay.ui.home.HomeScreen
+import com.sethy.easypay.ui.notifications.NotificationsSheet
 import com.sethy.easypay.ui.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
-import com.sethy.easypay.ui.screens.notifications.NotificationsScreen
 import com.sethy.easypay.ui.screens.profile.ProfileScreen
 import com.sethy.easypay.ui.send.SendMoneyScreen
 import com.sethy.easypay.ui.send.TransferSuccessScreen
@@ -165,6 +168,7 @@ fun EasyPayNavGraph(
                 popEnterTransition = { scaleFadeEnter() },
                 popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
             ) {
+                var showNotifications by rememberSaveable { mutableStateOf(false) }
                 HomeScreen(
                     isOfflineReview = onExitOfflineReview != null,
                     onNavigateToSendMoney = {
@@ -186,10 +190,19 @@ fun EasyPayNavGraph(
                     onOpenSidebar = {
                         navController.navigate(Route.Settings.route)
                     },
-                    onNavigateToNotifications = {
-                        navController.navigate(Route.Notifications.route)
-                    }
+                    onNavigateToNotifications = { showNotifications = true }
                 )
+                if (showNotifications && backStackEntry?.destination?.route == Route.Home.route) {
+                    NotificationsSheet(
+                        onDismissRequest = { showNotifications = false },
+                        onNavigateToTransactionDetail = { id ->
+                            showNotifications = false
+                            navController.navigate(Route.TransactionDetail.create(id)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
             }
 
             composable(
@@ -230,21 +243,6 @@ fun EasyPayNavGraph(
             ) {
                 BridgeEventLogScreen(
                     onBackClick = { navController.popBackStack() }
-                )
-            }
-
-            composable(
-                route = Route.Notifications.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
-            ) {
-                NotificationsScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onNavigateToTransactionDetail = { id ->
-                        navController.navigate(Route.TransactionDetail.create(id))
-                    }
                 )
             }
 

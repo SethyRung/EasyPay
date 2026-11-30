@@ -7,7 +7,6 @@ sealed class Route(val route: String) {
     data object Login : Route("login")
     data object Signup : Route("signup")
     data object Home : Route("home")
-    data object Notifications : Route("notifications")
     data object Profile : Route("profile")
     data object Store : Route("store")
     data object TopUp : Route("topUp")
