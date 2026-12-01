@@ -1,12 +1,9 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethy.easypay.domain.usecase.GetCurrentUserUseCase
 import com.sethy.easypay.domain.usecase.LogoutUseCase
-import com.sethy.easypay.ui.state.ProfileEffect
-import com.sethy.easypay.ui.state.ProfileEvent
-import com.sethy.easypay.ui.state.ProfileUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

@@ -7,7 +7,7 @@ sealed class Route(val route: String) {
     data object Login : Route("login")
     data object Signup : Route("signup")
     data object Home : Route("home")
-    data object Profile : Route("profile")
+    data object Sidebar : Route("sidebar")
     data object Store : Route("store")
     data object TopUp : Route("topUp")
     data object BridgeEventLog : Route("bridgeEventLog")
@@ -24,6 +24,5 @@ sealed class Route(val route: String) {
         fun create(id: String) = "transactionDetail/$id"
     }
 
-    data object Settings : Route("settings")
     data object Calendar : Route("calendar")
 }

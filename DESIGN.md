@@ -171,14 +171,18 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   field on white that opens Android’s decimal keyboard. Transfer confirmation uses a green
   check and a white receipt with the amount in red.
 - **Navigation** starts with Home’s shortcuts and toolbar and returns through the page’s Lucide Back control or the Android back gesture. Page titles use Geist Pixel Circle. Shared buttons and fields use Geist labels and a visible focus state.
-- **Profile and onboarding** carry the light dotted treatment into smaller surfaces. Profile uses the account photo with a red ring.
+- **App Sidebar** combines profile and settings in a full-screen dialog over Home. The toolbar and
+  portrait share a wallet-red gradient. The toolbar stays in place while the portrait and account ID
+  scroll away. A light panel with rounded top corners holds white menu rows. My Profile and Extras
+  open within the sidebar. Log out uses the same row design directly below Merchant Mode.
+- **Onboarding** uses a dotted introduction panel.
 - **Sign-in and sign-up** use a red header with rounded Doto titles, a white form panel,
   separate rounded fields, and the account switch below.
 - **Notifications** slides up over dimmed Home. The light sheet has a drag handle, Material 3
   primary tabs with a sliding red pill on a white track, and white notification cards grouped by date.
   Tabs are My Alerts, Transactions, and Announcements. My Alerts opens by default. Unread cards
   have a red indicator. Empty tabs center a muted bell and a “No Notifications” message below the tabs.
-- **Settings and calendar** use neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
+- **Calendar** uses neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
 
 ## Do's and Don'ts
 

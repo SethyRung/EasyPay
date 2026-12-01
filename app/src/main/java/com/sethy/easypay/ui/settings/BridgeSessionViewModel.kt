@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

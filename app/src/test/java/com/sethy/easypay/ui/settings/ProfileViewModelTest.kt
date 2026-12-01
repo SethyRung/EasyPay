@@ -1,11 +1,9 @@
-package com.sethy.easypay.ui.viewmodel
+package com.sethy.easypay.ui.settings
 
 import app.cash.turbine.test
 import com.sethy.easypay.data.model.User
 import com.sethy.easypay.domain.usecase.GetCurrentUserUseCase
 import com.sethy.easypay.domain.usecase.LogoutUseCase
-import com.sethy.easypay.ui.state.ProfileEffect
-import com.sethy.easypay.ui.state.ProfileEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

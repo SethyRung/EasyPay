@@ -30,16 +30,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.navigation.FloatingWindow
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.SurfaceCard
+import com.sethy.easypay.design.components.FullScreenDialogSystemBars
+import com.sethy.easypay.design.components.fullScreenDialogProperties
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
 import com.sethy.easypay.ui.home.HomeScreen
@@ -48,10 +52,9 @@ import com.sethy.easypay.ui.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.screens.calendar.CalendarScreen
-import com.sethy.easypay.ui.screens.profile.ProfileScreen
 import com.sethy.easypay.ui.send.SendMoneyScreen
 import com.sethy.easypay.ui.send.TransferSuccessScreen
-import com.sethy.easypay.ui.screens.settings.SettingsScreen
+import com.sethy.easypay.ui.settings.AppSidebar
 import com.sethy.easypay.ui.screens.transactions.TransactionDetailScreen
 import com.sethy.easypay.ui.topup.TopUpScreen
 
@@ -77,10 +80,13 @@ fun EasyPayNavGraph(
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
 
+    val handlesBottomInset =
+        activeRoute == Route.Home.route || backStackEntry?.destination is FloatingWindow
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBars.only(
-            if (activeRoute == Route.Home.route) WindowInsetsSides.Horizontal
+            if (handlesBottomInset) WindowInsetsSides.Horizontal
             else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
         ),
         containerColor = if (entryRoute || transferRoute || activeRoute == Route.Home.route) SurfaceCard else Canvas
@@ -188,7 +194,9 @@ fun EasyPayNavGraph(
                         navController.navigate(Route.TopUp.route)
                     },
                     onOpenSidebar = {
-                        navController.navigate(Route.Settings.route)
+                        navController.navigate(Route.Sidebar.route) {
+                            launchSingleTop = true
+                        }
                     },
                     onNavigateToNotifications = { showNotifications = true }
                 )
@@ -235,26 +243,21 @@ fun EasyPayNavGraph(
                 )
             }
 
-            composable(
+            dialog(
                 route = Route.BridgeEventLog.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+                dialogProperties = fullScreenDialogProperties("Bridge event log")
             ) {
+                FullScreenDialogSystemBars()
                 BridgeEventLogScreen(
                     onBackClick = { navController.popBackStack() }
                 )
             }
 
-            composable(
-                route = Route.Profile.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+            dialog(
+                route = Route.Sidebar.route,
+                dialogProperties = fullScreenDialogProperties("Settings")
             ) {
-                ProfileScreen(
+                AppSidebar(
                     onNavigateToLogin = onExitOfflineReview ?: {
                         navController.navigate(Route.Login.route) {
                             popUpTo(Route.Home.route) { inclusive = true }
@@ -263,7 +266,8 @@ fun EasyPayNavGraph(
                     onNavigateToBridgeEventLog = {
                         navController.navigate(Route.BridgeEventLog.route)
                     },
-                    onBackClick = { navController.popBackStack() }
+                    onNavigateToCalendar = { navController.navigate(Route.Calendar.route) },
+                    onClose = { navController.popBackStack() }
                 )
             }
 
@@ -333,27 +337,11 @@ fun EasyPayNavGraph(
                 TransactionDetailScreen(onBackClick = { navController.popBackStack() })
             }
 
-            composable(
-                route = Route.Settings.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
-            ) {
-                SettingsScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onNavigateToEditProfile = { navController.navigate(Route.Profile.route) },
-                    onNavigateToCalendar = { navController.navigate(Route.Calendar.route) }
-                )
-            }
-
-            composable(
+            dialog(
                 route = Route.Calendar.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+                dialogProperties = fullScreenDialogProperties("Calendar")
             ) {
+                FullScreenDialogSystemBars()
                 CalendarScreen(onBackClick = { navController.popBackStack() })
             }
         }
