@@ -1,7 +1,9 @@
 package com.sethy.easypay.ui.notifications
 
 import android.text.format.DateFormat
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,6 +62,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
@@ -103,6 +106,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private val TransactionBadgeColor = Color(0xFF075774)
@@ -125,8 +129,19 @@ internal fun NotificationsSheet(
     }
     val statusBars = WindowInsets.statusBars
     val scope = rememberCoroutineScope()
+    val backProgress = remember { Animatable(0f) }
     val snackbarHostState = remember { SnackbarHostState() }
     var receiptId by rememberSaveable { mutableStateOf<String?>(null) }
+    val dismiss: () -> Unit = {
+        scope.launch {
+            try {
+                sheetState.hide()
+                if (!sheetState.isVisible) onDismissRequest()
+            } finally {
+                if (sheetState.isVisible) scope.launch { backProgress.animateTo(0f) }
+            }
+        }
+    }
 
     LaunchedEffect(viewModel, sheetState) {
         viewModel.onEvent(NotificationsEvent.Load)
@@ -156,7 +171,9 @@ internal fun NotificationsSheet(
             if (expanded) {
                 drawRect(WalletSheetBackground, size = Size(size.width, statusBars.getTop(this).toFloat()))
             }
-        }.statusBarsPadding(),
+        }.statusBarsPadding().graphicsLayer {
+            translationY = 48.dp.toPx() * backProgress.value
+        },
         sheetState = sheetState,
         shape = if (expanded) RectangleShape else WalletSheetShape,
         containerColor = WalletSheetBackground,
@@ -164,10 +181,20 @@ internal fun NotificationsSheet(
         scrimColor = WalletSheetScrim,
         dragHandle = if (expanded) null else { { WalletSheetHandle() } },
         properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = false,
             isAppearanceLightStatusBars = expanded,
             isAppearanceLightNavigationBars = true
         )
     ) {
+        PredictiveBackHandler { progress ->
+            try {
+                progress.collect { backProgress.snapTo(it.progress) }
+            } catch (cancelled: CancellationException) {
+                scope.launch { backProgress.animateTo(0f) }
+                throw cancelled
+            }
+            dismiss()
+        }
         Box(
             Modifier.fillMaxSize()
                 .layout { measurable, constraints ->
@@ -198,12 +225,7 @@ internal fun NotificationsSheet(
                         exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
                     ) {
                         IconButton(
-                            onClick = {
-                                scope.launch {
-                                    sheetState.hide()
-                                    if (!sheetState.isVisible) onDismissRequest()
-                                }
-                            },
+                            onClick = dismiss,
                             enabled = expanded
                         ) {
                             Icon(Lucide.ChevronLeft, contentDescription = "Close notifications")

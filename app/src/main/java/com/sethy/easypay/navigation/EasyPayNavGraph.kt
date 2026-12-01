@@ -3,8 +3,10 @@
 package com.sethy.easypay.navigation
 
 import android.app.Activity
+import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -82,7 +84,8 @@ fun EasyPayNavGraph(
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
     val handlesBottomInset =
-        currentRoute == Route.Home.route || backStackEntry?.destination is FloatingWindow
+        activeRoute == Route.Home.route || activeRoute == Route.MiniApps.route ||
+            backStackEntry?.destination is FloatingWindow
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -104,12 +107,22 @@ fun EasyPayNavGraph(
             popEnterTransition = { defaultPopEnter() },
             popExitTransition = { defaultPopExit() },
             predictivePopEnterTransition = { swipeEdge ->
-                if (isSignupToLogin()) EnterTransition.None
+                if (isSignupToLogin() || isMiniAppsToHome()) EnterTransition.None
                 else DefaultNavTransitions.predictivePopEnterTransition(this, swipeEdge)
             },
             predictivePopExitTransition = { swipeEdge ->
-                if (isSignupToLogin()) defaultPopExit()
-                else DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
+                when {
+                    isSignupToLogin() -> defaultPopExit()
+                    isMiniAppsToHome() -> slideOutOfContainer(
+                        towards = if (swipeEdge == BackEventCompat.EDGE_RIGHT) {
+                            AnimatedContentTransitionScope.SlideDirection.Left
+                        } else {
+                            AnimatedContentTransitionScope.SlideDirection.Right
+                        },
+                        animationSpec = tween(SLIDE_DURATION, easing = LinearEasing)
+                    )
+                    else -> DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
+                }
             }
         ) {
             composable(
@@ -342,6 +355,9 @@ fun EasyPayNavGraph(
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSignupToLogin() =
     initialState.destination.route == Route.Signup.route && targetState.destination.route == Route.Login.route
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isMiniAppsToHome() =
+    initialState.destination.route == Route.MiniApps.route && targetState.destination.route == Route.Home.route
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.defaultEnter() =
     fadeIn(tween(SLIDE_DURATION))
