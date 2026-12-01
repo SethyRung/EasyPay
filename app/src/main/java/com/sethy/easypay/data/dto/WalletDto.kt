@@ -66,7 +66,10 @@ data class BillPaymentRequest(
     val billerCode: String,
     val accountNumber: String,
     val amount: Double,
-    val note: String? = null
+    val note: String? = null,
+    val requestId: String? = null,
+    val orderId: String? = null,
+    val currency: String? = null
 )
 
 @Serializable

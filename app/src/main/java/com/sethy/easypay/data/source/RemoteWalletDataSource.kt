@@ -68,9 +68,20 @@ class RemoteWalletDataSource @Inject constructor(
         billerCode: String,
         accountNumber: String,
         amount: Double,
-        note: String?
+        note: String?,
+        requestId: String?,
+        orderId: String?
     ): Result<BillPayment> = safeApiCall {
-        walletApi.payBill(BillPaymentRequest(billerCode, accountNumber, amount, note))
+        walletApi.payBill(
+            BillPaymentRequest(
+                billerCode,
+                accountNumber,
+                amount,
+                note,
+                requestId,
+                orderId
+            )
+        )
     }.map { it.toBillPayment() }
 
     override suspend fun topUp(amount: Double, note: String?): Result<TopUp> = safeApiCall {

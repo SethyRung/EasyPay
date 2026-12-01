@@ -115,7 +115,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun store_click_opens_store() = runTest {
+    fun mini_apps_click_opens_directory() = runTest {
         val getBalance: GetBalanceUseCase = mock()
         whenever(getBalance()).thenReturn(Result.success(0.0))
 
@@ -123,9 +123,9 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         vm.effect.test {
-            vm.onEvent(HomeEvent.StoreClick)
+            vm.onEvent(HomeEvent.MiniAppsClick)
             advanceUntilIdle()
-            assertEquals(HomeEffect.NavigateToStore, awaitItem())
+            assertEquals(HomeEffect.NavigateToMiniApps, awaitItem())
         }
     }
 }

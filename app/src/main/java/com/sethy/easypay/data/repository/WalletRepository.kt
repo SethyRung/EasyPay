@@ -22,7 +22,9 @@ interface WalletRepository {
         billerCode: String,
         accountNumber: String,
         amount: Double,
-        note: String?
+        note: String?,
+        requestId: String? = null,
+        orderId: String? = null
     ): Result<BillPayment>
     suspend fun topUp(amount: Double, note: String?): Result<TopUp>
 }

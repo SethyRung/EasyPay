@@ -47,7 +47,7 @@ Cleartext is whitelisted only for `10.0.2.2` / `localhost` / `127.0.0.1` in `res
 Run `./gradlew app:installDebug` and choose **Use offline account** on the EasyPay sign-in screen.
 Home uses a seeded wallet that works offline. **Messages** → **Reset offline wallet** restores the
 starting balance and activity. **Settings** → **Log out** returns to sign-in. **Mini Apps** opens
-the hosted Glitch Store and requires internet access.
+the app directory. Select **Glitch Store** to open the hosted store, which requires internet access.
 
 ## Design System
 

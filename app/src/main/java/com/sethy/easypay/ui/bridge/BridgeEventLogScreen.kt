@@ -3,7 +3,6 @@ package com.sethy.easypay.ui.bridge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,21 +27,25 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.List
 import com.composables.icons.lucide.Loader
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.TriangleAlert
 import com.sethy.easypay.bridge.BridgeEvent
-import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.EasyPaySpacing
 import com.sethy.easypay.design.EasyPayTheme
 import com.sethy.easypay.design.EasyPayTypography
-import com.sethy.easypay.design.Hairline
+import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
-import com.sethy.easypay.design.OnDark
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.Success
-import com.sethy.easypay.design.components.TopNav
+import com.sethy.easypay.design.SurfaceCard
+import com.sethy.easypay.ui.components.WalletEmptyState
+import com.sethy.easypay.ui.components.WalletIcon
+import com.sethy.easypay.ui.components.WalletPanel
+import com.sethy.easypay.ui.components.WalletScreen
+import com.sethy.easypay.ui.components.WalletSectionTitle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -57,51 +59,25 @@ fun BridgeEventLogScreen(
     val events by viewModel.events.collectAsStateWithLifecycle()
     val timeFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopNav(
-                title = "Bridge events",
-                showBackButton = true,
-                onBackClick = onBackClick
-            )
-        },
-        containerColor = Canvas
-    ) { padding ->
+    WalletScreen(title = "Bridge event log", onBack = onBackClick, modifier = modifier, scroll = false) {
         if (events.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(EasyPaySpacing.xl),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "No bridge events yet",
-                    style = EasyPayTypography.titleMD,
-                    color = Ink
-                )
-                Text(
-                    text = "Open the Glitch Store to start a session",
-                    style = EasyPayTypography.bodyMD,
-                    color = Muted
-                )
-            }
+            WalletEmptyState(Lucide.List, "No bridge events yet", "Open the Glitch Store to start a session.")
         } else {
+            WalletPanel(textured = true) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.sm)
+                ) {
+                    WalletIcon(Lucide.List)
+                    WalletSectionTitle(if (events.size == 1) "1 event" else "${events.size} events")
+                }
+            }
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(vertical = EasyPaySpacing.md),
-                verticalArrangement = Arrangement.spacedBy(0.dp)
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(EasyPaySpacing.xs)
             ) {
-                items(
-                    items = events.asReversed(),
-                    key = { it.id }
-                ) { event ->
-                    EventRow(event = event, timeFormat = timeFormat)
-                    androidx.compose.material3.HorizontalDivider(color = Hairline)
+                items(items = events.asReversed(), key = { it.id }) { event ->
+                    EventRow(event = event, timeFormat = timeFormat, modifier = Modifier.animateItem())
                 }
             }
         }
@@ -109,17 +85,22 @@ fun BridgeEventLogScreen(
 }
 
 @Composable
-private fun EventRow(event: BridgeEvent, timeFormat: SimpleDateFormat) {
+private fun EventRow(event: BridgeEvent, timeFormat: SimpleDateFormat, modifier: Modifier = Modifier) {
     val (icon, tint, statusText) = when (event) {
-        is BridgeEvent.Received -> Triple(Lucide.Loader, Primary, "called")
-        is BridgeEvent.Replied -> Triple(Lucide.Check, Success, if (event.ok) "succeeded" else "failed")
-        is BridgeEvent.Failed -> Triple(Lucide.TriangleAlert, com.sethy.easypay.design.Error, "error")
+        is BridgeEvent.Received -> Triple(Lucide.Loader, Primary, "Called")
+        is BridgeEvent.Replied -> if (event.ok) {
+            Triple(Lucide.Check, Success, "Succeeded")
+        } else {
+            Triple(Lucide.TriangleAlert, Error, "Failed")
+        }
+        is BridgeEvent.Failed -> Triple(Lucide.TriangleAlert, Error, "Error")
     }
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = EasyPaySpacing.xl, vertical = EasyPaySpacing.md),
+            .background(SurfaceCard, MaterialTheme.shapes.large)
+            .padding(EasyPaySpacing.md),
         verticalAlignment = Alignment.Top
     ) {
         Column(
@@ -164,7 +145,7 @@ private fun EventRow(event: BridgeEvent, timeFormat: SimpleDateFormat) {
                 Text(
                     text = event.reason,
                     style = EasyPayTypography.caption,
-                    color = com.sethy.easypay.design.Error,
+                    color = Error,
                     maxLines = 2
                 )
             }

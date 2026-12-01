@@ -171,11 +171,11 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   profile photo moves into the toolbar. The header snaps open or closed when released partway
   through the transition. The balance uses a pixel readout with a visibility toggle. The
   shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the
-  Store.
+  app directory.
 - **Amounts** on Home, Top up and checkout use the shared red card.
-- **Send money** uses a red Savings balance card, a recipient picker and an outlined amount
-  field on white that opens Android’s decimal keyboard. Transfer confirmation uses a green
-  check and a white receipt with the amount in red.
+  Put order details above the checkout total. Send money uses a red Savings balance card, a
+  recipient picker and an outlined amount field on white that opens Android’s decimal keyboard.
+  Transfer confirmation uses a green check and a white receipt with the amount in red.
 - **Navigation** starts with Home’s shortcuts and toolbar and returns through the page’s Lucide Back control or the Android back gesture. Page titles use Geist Pixel Circle. Shared buttons and fields use Geist labels and a visible focus state.
 - **App Sidebar** combines profile and settings in a full-screen dialog over Home. The toolbar and
   portrait share a wallet-red gradient. The toolbar stays in place while the portrait and account ID
@@ -191,7 +191,9 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   rounded corners, drag handle, and dimming. A photo or initials sit beside the signed amount. A
   dashed divider separates the summary from the receipt rows.
 - **Calendar** uses an empty-state panel until transaction history is available.
-- **Checkout** uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
+- **Mini Apps** opens a native directory with a Glitch Store card. The toolbar and status bar follow
+  the mini app’s page color and switch icon colors for contrast. Info opens a bottom sheet with
+  store artwork, its address, and the bridge connection status. Closing the Store returns to the directory.
 
 ## Do's and Don'ts
 

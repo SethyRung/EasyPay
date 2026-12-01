@@ -11,11 +11,11 @@ data class HomeUiState(
 
 sealed interface HomeEvent {
     data object Refresh : HomeEvent
-    data object StoreClick : HomeEvent
+    data object MiniAppsClick : HomeEvent
     data object SendMoneyClick : HomeEvent
 }
 
 sealed interface HomeEffect {
-    data object NavigateToStore : HomeEffect
+    data object NavigateToMiniApps : HomeEffect
     data object NavigateToSendMoney : HomeEffect
 }

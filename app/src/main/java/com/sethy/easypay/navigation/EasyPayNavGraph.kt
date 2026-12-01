@@ -50,6 +50,7 @@ import com.sethy.easypay.ui.bridge.BridgeEventLogScreen
 import com.sethy.easypay.ui.bridge.BridgeStoreScreen
 import com.sethy.easypay.ui.calendar.CalendarScreen
 import com.sethy.easypay.ui.home.HomeScreen
+import com.sethy.easypay.ui.miniapps.MiniAppsScreen
 import com.sethy.easypay.ui.notifications.NotificationsSheet
 import com.sethy.easypay.ui.onboarding.OnboardingScreen
 import com.sethy.easypay.ui.send.SendMoneyScreen
@@ -76,6 +77,7 @@ fun EasyPayNavGraph(
     val transferRoute = activeRoute == Route.SendMoney.route || activeRoute == Route.TransferSuccess.route
     val view = LocalView.current
     SideEffect {
+        if (activeRoute == Route.Store.route) return@SideEffect
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
@@ -181,8 +183,8 @@ fun EasyPayNavGraph(
                             launchSingleTop = true
                         }
                     },
-                    onNavigateToStore = {
-                        navController.navigate(Route.Store.route) {
+                    onNavigateToMiniApps = {
+                        navController.navigate(Route.MiniApps.route) {
                             launchSingleTop = true
                         }
                     },
@@ -202,18 +204,32 @@ fun EasyPayNavGraph(
             }
 
             composable(
+                route = Route.MiniApps.route,
+                enterTransition = { slideLeftEnter() },
+                exitTransition = { slideLeftExit() },
+                popEnterTransition = { slideRightEnter() },
+                popExitTransition = { slideRightExit() }
+            ) {
+                MiniAppsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenGlitchStore = {
+                        navController.navigate(Route.Store.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable(
                 route = Route.Store.route,
-                enterTransition = { slideUpEnter() },
-                exitTransition = { slideDownExit() },
-                popEnterTransition = { slideUpEnter() },
-                popExitTransition = { slideDownExit() }
+                enterTransition = { slideLeftEnter() },
+                exitTransition = { slideLeftExit() },
+                popEnterTransition = { slideRightEnter() },
+                popExitTransition = { slideRightExit() }
             ) {
                 BridgeStoreScreen(
-                    isOfflineReview = isOfflineReview,
                     onBackClick = { navController.popBackStack() },
-                    onNavigateToTopUp = {
-                        navController.navigate(Route.TopUp.route)
-                    }
+                    isOfflineReview = isOfflineReview
                 )
             }
 

@@ -50,8 +50,11 @@ class DefaultWalletRepository @Inject constructor(
         billerCode: String,
         accountNumber: String,
         amount: Double,
-        note: String?
-    ): Result<BillPayment> = walletDataSource.payBill(billerCode, accountNumber, amount, note)
+        note: String?,
+        requestId: String?,
+        orderId: String?
+    ): Result<BillPayment> =
+        walletDataSource.payBill(billerCode, accountNumber, amount, note, requestId, orderId)
 
     override suspend fun topUp(amount: Double, note: String?): Result<TopUp> =
         walletDataSource.topUp(amount, note)

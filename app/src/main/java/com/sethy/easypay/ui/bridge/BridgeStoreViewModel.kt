@@ -32,9 +32,6 @@ class BridgeStoreViewModel @Inject constructor(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-    private val _showCloseDialog = MutableStateFlow(false)
-    val showCloseDialog: StateFlow<Boolean> = _showCloseDialog.asStateFlow()
-
     init {
         openStore()
     }
@@ -60,14 +57,6 @@ class BridgeStoreViewModel @Inject constructor(
         _errorMessage.value = null
     }
 
-    fun onBackPressed() {
-        _showCloseDialog.value = true
-    }
-
-    fun dismissCloseDialog() {
-        _showCloseDialog.value = false
-    }
-
     fun onLoadError(message: String) {
         _isLoading.value = false
         _errorMessage.value = message
@@ -86,7 +75,7 @@ class BridgeStoreViewModel @Inject constructor(
         bridgeController.dismissPaymentSheet()
     }
 
-    fun dismissPaymentSheet() {
-        bridgeController.dismissPaymentSheet()
+    fun topUpPayment(amount: Double) {
+        bridgeController.topUpPayment(amount)
     }
 }

@@ -64,7 +64,7 @@ import com.sethy.easypay.ui.home.components.WalletShortcuts
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToSendMoney: () -> Unit,
-    onNavigateToStore: () -> Unit,
+    onNavigateToMiniApps: () -> Unit,
     onNavigateToTopUp: () -> Unit,
     onNavigateToNotifications: () -> Unit,
     onOpenSidebar: () -> Unit,
@@ -80,13 +80,13 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                HomeEffect.NavigateToStore -> onNavigateToStore()
+                HomeEffect.NavigateToMiniApps -> onNavigateToMiniApps()
                 HomeEffect.NavigateToSendMoney -> onNavigateToSendMoney()
             }
         }
     }
 
-    val openStore = { viewModel.onEvent(HomeEvent.StoreClick) }
+    val openMiniApps = { viewModel.onEvent(HomeEvent.MiniAppsClick) }
     val sendMoney = { viewModel.onEvent(HomeEvent.SendMoneyClick) }
     var balanceVisible by rememberSaveable { mutableStateOf(true) }
     var showMessages by rememberSaveable { mutableStateOf(false) }
@@ -143,7 +143,7 @@ fun HomeScreen(
                             onSendClick = sendMoney,
                             modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
                         )
-                        WalletShortcuts(onMiniApps = openStore)
+                        WalletShortcuts(onMiniApps = openMiniApps)
                         Box(
                             Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp)
                                 .size(width = 48.dp, height = 4.dp).background(Color(0xFF79777B), CircleShape)
@@ -155,7 +155,7 @@ fun HomeScreen(
                     ) {
                         WalletHeading("News & Promotions")
                         HomePromotions(
-                            onOpenMiniApps = openStore,
+                            onOpenMiniApps = openMiniApps,
                             onTopUp = onNavigateToTopUp,
                             onSendMoney = sendMoney
                         )
@@ -187,7 +187,7 @@ fun HomeScreen(
             text = {
                 Column {
                     TextButton(onClick = { showMessages = false; sendMoney() }) { Text("Send money") }
-                    TextButton(onClick = { showMessages = false; openStore() }) { Text("Open Mini Apps") }
+                    TextButton(onClick = { showMessages = false; openMiniApps() }) { Text("Open Mini Apps") }
                     TextButton(onClick = { showMessages = false; onOpenSidebar() }) { Text("Settings") }
                     if (isOfflineReview) {
                         TextButton(onClick = { showMessages = false; viewModel.resetDemo() }, enabled = !state.isLoading) {

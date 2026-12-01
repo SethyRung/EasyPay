@@ -46,8 +46,8 @@ class HomeViewModel @Inject constructor(
     fun onEvent(event: HomeEvent) {
         when (event) {
             HomeEvent.Refresh -> load()
-            HomeEvent.StoreClick -> viewModelScope.launch {
-                _effect.send(HomeEffect.NavigateToStore)
+            HomeEvent.MiniAppsClick -> viewModelScope.launch {
+                _effect.send(HomeEffect.NavigateToMiniApps)
             }
             HomeEvent.SendMoneyClick -> viewModelScope.launch {
                 _effect.send(HomeEffect.NavigateToSendMoney)

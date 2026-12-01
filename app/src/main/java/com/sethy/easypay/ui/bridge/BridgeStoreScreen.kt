@@ -1,70 +1,77 @@
 package com.sethy.easypay.ui.bridge
 
+import android.graphics.Bitmap
+import android.net.Uri
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.Loader
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.TriangleAlert
-import com.sethy.easypay.bridge.BridgeConsumeHandle
+import com.composables.icons.lucide.X
+import com.sethy.easypay.BuildConfig
 import com.sethy.easypay.bridge.BridgeController
-import com.sethy.easypay.bridge.BridgeStatus
+import com.sethy.easypay.bridge.BridgeExitAction
 import com.sethy.easypay.bridge.PaymentSheetState
 import com.sethy.easypay.design.Canvas
-import com.sethy.easypay.design.EasyPayRadius
 import com.sethy.easypay.design.EasyPaySpacing
 import com.sethy.easypay.design.EasyPayTheme
 import com.sethy.easypay.design.EasyPayTypography
-import com.sethy.easypay.design.Error
-import com.sethy.easypay.design.Ink
-import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OnPrimary
 import com.sethy.easypay.design.Primary
-import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.EasyPayErrorBanner
-import com.sethy.easypay.design.components.TopNav
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BridgeStoreScreen(
     viewModel: BridgeStoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
-    onNavigateToTopUp: () -> Unit = {},
     modifier: Modifier = Modifier,
     isOfflineReview: Boolean = false
 ) {
@@ -73,32 +80,62 @@ fun BridgeStoreScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val paymentSheetState by viewModel.paymentSheetState.collectAsStateWithLifecycle()
-    val showCloseDialog by viewModel.showCloseDialog.collectAsStateWithLifecycle()
+    val bridgeController = viewModel.bridgeController
+    val closeStore by rememberUpdatedState(onBackClick)
+    var isClosing by remember { mutableStateOf(false) }
+    var showInfo by rememberSaveable { mutableStateOf(false) }
+    val trustedStore = remember(isOfflineReview) {
+        Uri.parse(if (isOfflineReview) BuildConfig.OFFLINE_REVIEW_STORE_URL else BuildConfig.GLITCH_HOST)
+    }
+    var toolbarColor by remember(trustedStore) { mutableStateOf(Primary) }
+    val webView = rememberBridgeWebView(
+        bridgeController = bridgeController,
+        trustedStore = trustedStore,
+        acceptThirdPartyCookies = !isOfflineReview,
+        onLoaded = viewModel::onLoaded,
+        onError = viewModel::onLoadError,
+        onToolbarColorChanged = { toolbarColor = it }
+    )
 
-    androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxSize()) {
-        TopNav(
-            title = "Glitch Store",
-            showBackButton = true,
-            onBackClick = { viewModel.onBackPressed() },
-            actions = {
-                BridgeStatusChip(status = status)
-            }
+    fun exitStore() {
+        if (isClosing) return
+        isClosing = true
+        viewModel.declinePayment()
+        closeStore()
+    }
+
+    fun requestExit(action: BridgeExitAction) {
+        if (isClosing) return
+        val canGoBack = action == BridgeExitAction.Back && webView.canGoBackToStorePage(trustedStore)
+        if (bridgeController.requestExit(action, canGoBack)) return
+        if (canGoBack) webView.goBack() else exitStore()
+    }
+
+    BackHandler { requestExit(BridgeExitAction.Back) }
+
+    LaunchedEffect(bridgeController) {
+        bridgeController.closeRequests.collect { exitStore() }
+    }
+
+    LaunchedEffect(webView, consumeHandle) {
+        val handle = consumeHandle ?: return@LaunchedEffect
+        if (handle.postBody.isEmpty()) webView.loadUrl(handle.consumeUrl)
+        else webView.postUrl(handle.consumeUrl, handle.postBody)
+    }
+
+    Column(modifier = modifier.fillMaxSize().background(Canvas), horizontalAlignment = Alignment.CenterHorizontally) {
+        BridgeStoreToolbar(
+            background = toolbarColor,
+            onBack = { requestExit(BridgeExitAction.Back) },
+            onInfo = { showInfo = true },
+            onClose = { requestExit(BridgeExitAction.Close) }
         )
 
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Canvas)
+            modifier = Modifier.fillMaxWidth().weight(1f).imePadding()
+                .background(SurfaceCard)
         ) {
-            BridgeWebView(
-                url = consumeHandle?.consumeUrl.orEmpty(),
-                body = consumeHandle?.postBody ?: ByteArray(0),
-                onLoaded = { viewModel.onLoaded() },
-                onError = { viewModel.onLoadError(it) },
-                bridgeController = viewModel.bridgeController,
-                acceptThirdPartyCookies = !isOfflineReview,
-                modifier = Modifier.fillMaxSize()
-            )
+            AndroidView(modifier = Modifier.fillMaxSize(), factory = { webView })
 
             androidx.compose.animation.AnimatedVisibility(visible = isLoading) {
                 Box(
@@ -122,83 +159,102 @@ fun BridgeStoreScreen(
     }
 
     if (paymentSheetState !is PaymentSheetState.Hidden) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        LaunchedEffect(paymentSheetState) {
-            sheetState.show()
+        val busy = paymentSheetState is PaymentSheetState.Processing ||
+            paymentSheetState is PaymentSheetState.ToppingUp
+        val preventDismiss by rememberUpdatedState(busy)
+        val sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { it != SheetValue.Hidden || !preventDismiss }
+        )
+        LaunchedEffect(paymentSheetState is PaymentSheetState.Success) {
+            if (paymentSheetState is PaymentSheetState.Success) {
+                Animatable(0f).animateTo(1f, tween(1150))
+                sheetState.hide()
+                viewModel.onPaymentSheetDismissed()
+            }
         }
         ModalBottomSheet(
-            onDismissRequest = { viewModel.onPaymentSheetDismissed() },
+            onDismissRequest = viewModel::onPaymentSheetDismissed,
             sheetState = sheetState,
+            properties = ModalBottomSheetProperties(shouldDismissOnBackPress = !busy),
             containerColor = Canvas
         ) {
             PaymentSheetContent(
                 state = paymentSheetState,
-                onConfirm = { viewModel.confirmPayment() },
-                onCancel = { viewModel.declinePayment() },
-                onTopUp = {
-                    viewModel.dismissPaymentSheet()
-                    onNavigateToTopUp()
-                },
-                onRetry = { viewModel.confirmPayment() },
-                onDismiss = { viewModel.onPaymentSheetDismissed() }
+                onConfirm = viewModel::confirmPayment,
+                onCancel = viewModel::declinePayment,
+                onTopUp = viewModel::topUpPayment,
+                onDismiss = viewModel::onPaymentSheetDismissed
             )
         }
     }
 
-    if (showCloseDialog) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissCloseDialog() },
-            title = {
-                Text(
-                    text = "Close Glitch Store?",
-                    style = EasyPayTypography.titleMD,
-                    color = Ink
-                )
-            },
-            text = {
-                Text(
-                    text = "Any in-progress checkout or bridge session will be cancelled.",
-                    style = EasyPayTypography.bodyMD,
-                    color = Muted
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.dismissCloseDialog()
-                    onBackClick()
-                }) {
-                    Text(
-                        text = "Close",
-                        style = EasyPayTypography.button,
-                        color = Primary
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissCloseDialog() }) {
-                    Text(
-                        text = "Cancel",
-                        style = EasyPayTypography.button,
-                        color = Muted
-                    )
-                }
-            }
+    if (showInfo) {
+        GlitchStoreInfoSheet(
+            storeAddress = trustedStore.authority.orEmpty(),
+            status = status,
+            onDismissRequest = { showInfo = false }
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BridgeWebView(
-    url: String,
-    body: ByteArray,
+private fun BridgeStoreToolbar(
+    background: Color,
+    onBack: () -> Unit,
+    onInfo: () -> Unit,
+    onClose: () -> Unit
+) {
+    val window = LocalActivity.current?.window
+    val view = LocalView.current
+    val insets = remember(window, view) { window?.let { WindowCompat.getInsetsController(it, view) } }
+    // Black and white have equal contrast at this background luminance.
+    val useDarkIcons = background.luminance() > 0.179f
+    val foreground = if (useDarkIcons) Color.Black else OnPrimary
+    DisposableEffect(insets) {
+        val previouslyLight = insets?.isAppearanceLightStatusBars
+        onDispose {
+            if (previouslyLight != null) insets.isAppearanceLightStatusBars = previouslyLight
+        }
+    }
+    SideEffect { insets?.isAppearanceLightStatusBars = useDarkIcons }
+
+    TopAppBar(
+        title = { Text("Glitch Store", style = EasyPayTypography.titleLG) },
+        navigationIcon = {
+            IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = "Back") }
+        },
+        actions = {
+            IconButton(onClick = onInfo) { Icon(Lucide.Info, contentDescription = "Store info") }
+            IconButton(onClick = onClose) { Icon(Lucide.X, contentDescription = "Close store") }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = background,
+            navigationIconContentColor = foreground,
+            titleContentColor = foreground,
+            actionIconContentColor = foreground
+        )
+    )
+}
+
+@Composable
+private fun rememberBridgeWebView(
+    bridgeController: BridgeController,
+    trustedStore: Uri,
+    acceptThirdPartyCookies: Boolean,
     onLoaded: () -> Unit,
     onError: (String) -> Unit,
-    bridgeController: BridgeController,
-    acceptThirdPartyCookies: Boolean,
-    modifier: Modifier = Modifier
-) {
+    onToolbarColorChanged: (Color) -> Unit
+): WebView {
     val context = LocalContext.current
-    val webView = remember {
+    val onPageLoaded by rememberUpdatedState(onLoaded)
+    val onLoadError by rememberUpdatedState(onError)
+    val onThemeColorChanged by rememberUpdatedState(onToolbarColorChanged)
+    val toolbarTheme = remember(context, trustedStore) {
+        StoreToolbarTheme(trustedStore) { color -> onThemeColorChanged(color) }
+    }
+    val webView = remember(context, bridgeController, trustedStore, acceptThirdPartyCookies) {
         WebView(context).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             settings.apply {
@@ -215,8 +271,18 @@ private fun BridgeWebView(
             }
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, acceptThirdPartyCookies)
             webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    return !request.url.hasSameOriginAs(trustedStore)
+                }
+
+                override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                    toolbarTheme.disconnect()
+                    bridgeController.onDocumentStarted()
+                }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    onLoaded()
+                    onPageLoaded()
+                    if (view != null && url == view.url) toolbarTheme.observe(view)
                 }
 
                 override fun onReceivedError(
@@ -232,14 +298,14 @@ private fun BridgeWebView(
                         "WebView error code=$code url=$url desc=$desc"
                     )
                     if (request?.isForMainFrame != false) {
-                        onError("$desc ($code)")
+                        onLoadError("$desc ($code)")
                     }
                 }
 
                 override fun onReceivedHttpError(
                     view: WebView?,
                     request: android.webkit.WebResourceRequest?,
-                    errorResponse: android.webkit.WebResourceResponse?
+                    errorResponse: WebResourceResponse?
                 ) {
                     val code = errorResponse?.statusCode ?: -1
                     val url = request?.url?.toString() ?: "?"
@@ -248,76 +314,34 @@ private fun BridgeWebView(
                         "WebView HTTP error code=$code url=$url"
                     )
                     if (request?.isForMainFrame != false && code in 400..599) {
-                        onError("HTTP $code")
+                        onLoadError("HTTP $code")
                     }
                 }
             }
-            bridgeController.attach(this)
         }
     }
 
-    AndroidView(
-        modifier = modifier,
-        factory = { webView },
-        update = { wv ->
-            if (url.isNotBlank() && wv.url != url) {
-                if (body.isEmpty()) wv.loadUrl(url) else wv.postUrl(url, body)
-            }
-        }
-    )
-
-    DisposableEffect(Unit) {
+    DisposableEffect(webView) {
+        bridgeController.attach(webView)
         onDispose {
+            toolbarTheme.disconnect()
             bridgeController.detach()
             webView.destroy()
         }
     }
+    return webView
 }
 
-@Composable
-private fun BridgeStatusChip(status: BridgeStatus) {
-    val (label, bg, fg, icon) = when (status) {
-        BridgeStatus.Initializing -> StatusVisuals("Connecting…", SurfaceCard, Muted, Lucide.Loader)
-        BridgeStatus.Online -> StatusVisuals("Bridge OK", Success.copy(alpha = 0.16f), Success, Lucide.Check)
-        is BridgeStatus.Offline -> StatusVisuals(
-            "Bridge offline",
-            Error.copy(alpha = 0.16f),
-            Error,
-            Lucide.TriangleAlert
-        )
-    }
-
-    Surface(
-        shape = RoundedCornerShape(EasyPayRadius.pill),
-        color = bg,
-        contentColor = fg
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = EasyPaySpacing.sm, vertical = EasyPaySpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.xs)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = fg,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(
-                text = label,
-                style = EasyPayTypography.caption,
-                color = fg
-            )
-        }
-    }
+private fun WebView.canGoBackToStorePage(trustedStore: Uri): Boolean {
+    val history = copyBackForwardList()
+    if (history.currentIndex <= 0) return false
+    val previousPage = Uri.parse(history.getItemAtIndex(history.currentIndex - 1).url)
+    return previousPage.hasSameOriginAs(trustedStore) &&
+        previousPage.path != "/api/bridge/consume"
 }
 
-private data class StatusVisuals(
-    val label: String,
-    val background: Color,
-    val foreground: Color,
-    val icon: ImageVector
-)
+internal fun Uri.hasSameOriginAs(other: Uri): Boolean =
+    scheme == other.scheme && host == other.host && port == other.port
 
 @Preview
 @Composable

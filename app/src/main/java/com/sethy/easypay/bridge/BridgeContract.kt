@@ -1,5 +1,10 @@
 package com.sethy.easypay.bridge
 
+enum class BridgeExitAction(val wireValue: String) {
+    Back("back"),
+    Close("close")
+}
+
 sealed interface BridgeStatus {
     data object Initializing : BridgeStatus
     data object Online : BridgeStatus
@@ -49,12 +54,14 @@ data class BridgePaymentItem(
     val gameId: String,
     val name: String,
     val imageUrl: String?,
-    val quantity: Int,
-    val priceMajor: Double
+    val qty: Int,
+    val lineTotal: Double
 )
 
 data class BridgePaymentRequest(
-    val merchantRef: String,
+    val externalReference: String,
+    val orderGroupId: String,
+    val purchaseId: String,
     val billerCode: String,
     val accountNumber: String,
     val amountMajor: Double,
@@ -65,9 +72,17 @@ data class BridgePaymentRequest(
 
 sealed interface PaymentSheetState {
     data object Hidden : PaymentSheetState
-    data class Confirming(val request: BridgePaymentRequest) : PaymentSheetState
+    data class Confirming(val request: BridgePaymentRequest, val balance: Double? = null) :
+        PaymentSheetState
     data class Processing(val request: BridgePaymentRequest) : PaymentSheetState
     data class Success(val request: BridgePaymentRequest) : PaymentSheetState
-    data class InsufficientFunds(val request: BridgePaymentRequest) : PaymentSheetState
+    data class InsufficientFunds(
+        val request: BridgePaymentRequest,
+        val balance: Double?,
+        val topUpError: String? = null
+    ) : PaymentSheetState
+
+    data class ToppingUp(val request: BridgePaymentRequest) : PaymentSheetState
+    data class Pending(val request: BridgePaymentRequest) : PaymentSheetState
     data class Error(val request: BridgePaymentRequest, val message: String) : PaymentSheetState
 }
