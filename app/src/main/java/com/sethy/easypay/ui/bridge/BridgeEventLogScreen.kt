@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.screens.bridge
+package com.sethy.easypay.ui.bridge
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +44,6 @@ import com.sethy.easypay.design.OnDark
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.components.TopNav
-import com.sethy.easypay.ui.viewmodel.BridgeEventLogViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

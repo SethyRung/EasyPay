@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.screens.calendar
+package com.sethy.easypay.ui.calendar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

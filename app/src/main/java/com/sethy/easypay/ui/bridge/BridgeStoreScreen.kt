@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.screens.bridge
+package com.sethy.easypay.ui.bridge
 
 import android.webkit.CookieManager
 import android.webkit.WebSettings
@@ -58,7 +58,6 @@ import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.EasyPayErrorBanner
 import com.sethy.easypay.design.components.TopNav
-import com.sethy.easypay.ui.viewmodel.BridgeStoreViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

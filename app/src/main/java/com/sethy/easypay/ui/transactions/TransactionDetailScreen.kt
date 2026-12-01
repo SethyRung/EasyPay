@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.screens.transactions
+package com.sethy.easypay.ui.transactions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,9 +42,6 @@ import com.sethy.easypay.design.components.ButtonTextLink
 import com.sethy.easypay.design.components.ProductMockupCardDark
 import com.sethy.easypay.design.components.ProfileInfoCard
 import com.sethy.easypay.design.components.TopNav
-import com.sethy.easypay.ui.state.TransactionDetailEffect
-import com.sethy.easypay.ui.state.TransactionDetailEvent
-import com.sethy.easypay.ui.viewmodel.TransactionDetailViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

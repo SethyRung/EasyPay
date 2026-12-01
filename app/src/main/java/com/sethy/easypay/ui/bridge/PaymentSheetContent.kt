@@ -1,4 +1,4 @@
-package com.sethy.easypay.ui.screens.bridge
+package com.sethy.easypay.ui.bridge
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

@@ -46,17 +46,17 @@ import com.sethy.easypay.design.components.FullScreenDialogSystemBars
 import com.sethy.easypay.design.components.fullScreenDialogProperties
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
+import com.sethy.easypay.ui.bridge.BridgeEventLogScreen
+import com.sethy.easypay.ui.bridge.BridgeStoreScreen
+import com.sethy.easypay.ui.calendar.CalendarScreen
 import com.sethy.easypay.ui.home.HomeScreen
 import com.sethy.easypay.ui.notifications.NotificationsSheet
 import com.sethy.easypay.ui.onboarding.OnboardingScreen
-import com.sethy.easypay.ui.screens.bridge.BridgeEventLogScreen
-import com.sethy.easypay.ui.screens.bridge.BridgeStoreScreen
-import com.sethy.easypay.ui.screens.calendar.CalendarScreen
 import com.sethy.easypay.ui.send.SendMoneyScreen
 import com.sethy.easypay.ui.send.TransferSuccessScreen
 import com.sethy.easypay.ui.settings.AppSidebar
-import com.sethy.easypay.ui.screens.transactions.TransactionDetailScreen
 import com.sethy.easypay.ui.topup.TopUpScreen
+import com.sethy.easypay.ui.transactions.TransactionDetailScreen
 
 private const val SLIDE_DURATION = 250
 private const val SCALE_DURATION = 400
