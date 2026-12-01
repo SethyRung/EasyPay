@@ -161,8 +161,8 @@ class MockWalletDataSource @Inject constructor(
             TopUp(
                 transactionId = transaction.id,
                 walletId = "mock-wallet",
-                balanceAfterMinor = (balance * 100).toLong(),
-                amountMinor = (amount * 100).toLong()
+                balanceAfterMinor = kotlin.math.round(balance * 100).toLong(),
+                amountMinor = kotlin.math.round(amount * 100).toLong()
             )
         )
     }

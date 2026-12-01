@@ -1,8 +1,3 @@
-/*
- * Design system typography from DESIGN.md.
- * Geist (sans) for body, buttons, labels, captions, nav links.
- * Geist Mono for display headlines, titles, and code blocks.
- */
 package com.sethy.easypay.design
 
 import androidx.compose.material3.Typography
@@ -28,6 +23,10 @@ val GeistMono = FontFamily(
 private val GeistPixelCircle = FontFamily(Font(R.font.geist_pixel_circle))
 
 object EasyPayTypography {
+    val homeDisplay = TextStyle(
+        fontFamily = FontFamily(Font(R.font.doto)),
+        fontSize = 34.sp
+    )
     val pixelDisplay = TextStyle(
         fontFamily = GeistPixelCircle,
         fontSize = 36.sp
@@ -36,27 +35,23 @@ object EasyPayTypography {
         fontFamily = GeistPixelCircle,
         fontSize = 22.sp
     )
-    val homeDisplay = TextStyle(
-        fontFamily = FontFamily(Font(R.font.doto)),
-        fontSize = 34.sp
-    )
     val displayXL = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Normal,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 64.sp,
         lineHeight = 67.2.sp,
         letterSpacing = (-1.5).sp
     )
     val displayLG = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Normal,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 48.sp,
         lineHeight = 52.8.sp,
         letterSpacing = (-1).sp
     )
     val displayMD = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Normal,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 36.sp,
         lineHeight = 41.4.sp,
         letterSpacing = (-0.5).sp
@@ -132,8 +127,8 @@ object EasyPayTypography {
         letterSpacing = 0.sp
     )
     val navLink = TextStyle(
-        fontFamily = GeistMono,
-        fontWeight = FontWeight.Medium,
+        fontFamily = Geist,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 19.6.sp,
         letterSpacing = 0.sp

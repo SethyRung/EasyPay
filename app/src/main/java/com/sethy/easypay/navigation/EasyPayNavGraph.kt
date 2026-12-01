@@ -66,6 +66,7 @@ fun EasyPayNavGraph(
     onOpenOfflineReview: (suspend () -> Result<Unit>)? = null,
     onExitOfflineReview: (() -> Unit)? = null
 ) {
+    val isOfflineReview = onExitOfflineReview != null
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -78,9 +79,8 @@ fun EasyPayNavGraph(
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
-
     val handlesBottomInset =
-        activeRoute == Route.Home.route || backStackEntry?.destination is FloatingWindow
+        currentRoute == Route.Home.route || backStackEntry?.destination is FloatingWindow
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -95,7 +95,8 @@ fun EasyPayNavGraph(
             startDestination = startDestination,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .consumeWindowInsets(padding),
             enterTransition = { defaultEnter() },
             exitTransition = { defaultExit() },
             popEnterTransition = { defaultPopEnter() },
@@ -117,7 +118,6 @@ fun EasyPayNavGraph(
                 popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
             ) {
                 OnboardingScreen(
-                    modifier = Modifier.consumeWindowInsets(padding),
                     onNavigateToLogin = {
                         navController.navigate(Route.Login.route) {
                             popUpTo(Route.Onboarding.route) { inclusive = true }
@@ -175,7 +175,7 @@ fun EasyPayNavGraph(
             ) {
                 var showNotifications by rememberSaveable { mutableStateOf(false) }
                 HomeScreen(
-                    isOfflineReview = onExitOfflineReview != null,
+                    isOfflineReview = isOfflineReview,
                     onNavigateToSendMoney = {
                         navController.navigate(Route.SendMoney.route) {
                             launchSingleTop = true
@@ -189,12 +189,12 @@ fun EasyPayNavGraph(
                     onNavigateToTopUp = {
                         navController.navigate(Route.TopUp.route)
                     },
+                    onNavigateToNotifications = { showNotifications = true },
                     onOpenSidebar = {
                         navController.navigate(Route.Sidebar.route) {
                             launchSingleTop = true
                         }
-                    },
-                    onNavigateToNotifications = { showNotifications = true }
+                    }
                 )
                 if (showNotifications && backStackEntry?.destination?.route == Route.Home.route) {
                     NotificationsSheet(onDismissRequest = { showNotifications = false })
@@ -209,7 +209,7 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideDownExit() }
             ) {
                 BridgeStoreScreen(
-                    isOfflineReview = onExitOfflineReview != null,
+                    isOfflineReview = isOfflineReview,
                     onBackClick = { navController.popBackStack() },
                     onNavigateToTopUp = {
                         navController.navigate(Route.TopUp.route)
@@ -225,7 +225,6 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideDownExit() }
             ) {
                 TopUpScreen(
-                    modifier = Modifier.consumeWindowInsets(padding),
                     onBackClick = { navController.popBackStack() },
                     onDone = { navController.popBackStack() }
                 )
@@ -267,7 +266,6 @@ fun EasyPayNavGraph(
                 popExitTransition = { slideDownExit() }
             ) {
                 SendMoneyScreen(
-                    modifier = Modifier.consumeWindowInsets(padding),
                     onNavigateToTransferSuccess = { transfer ->
                         navController.navigate(
                             Route.TransferSuccess.create(
@@ -298,7 +296,6 @@ fun EasyPayNavGraph(
                 val recipientPhone = requireNotNull(args.getString("recipientPhone"))
                 val amount = requireNotNull(args.getString("amount")).toDouble()
                 TransferSuccessScreen(
-                    modifier = Modifier.consumeWindowInsets(padding),
                     recipientPhone = recipientPhone,
                     amount = amount,
                     feeMinor = args.getLong("feeMinor"),

@@ -49,7 +49,6 @@ spacing:
   compact: 4px
   gap: 12px
   gutter: 16px
-  header-inset: 24px
   touch-target: 48px
 components:
   screen:
@@ -96,8 +95,8 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     typography: "{typography.pixel-title}"
-    rounded: "{rounded.panel}"
-    padding: "{spacing.header-inset}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.gutter}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -141,7 +140,12 @@ amounts as text with the appropriate currency and retain readable labels when va
 
 ## Layout
 
-The YAML dimensions use `px` for format compatibility. Read them as `dp` on Android and use `sp` for type. Keep a 16 dp gutter on wallet screens and 12 dp between Home tiles. Home contains a three-column shortcut grid, a scrolling chip row and a separate promotions section. Its content stays centered up to 520 dp wide. Use at least 48 dp of touch area for active controls and accommodate Android system insets.
+The YAML dimensions use `px` for format compatibility. Read them as `dp` on Android and use `sp` for
+type. Keep a 16 dp gutter on wallet screens and 12 dp between Home tiles. Home contains a
+three-column shortcut grid, a scrolling chip row and a separate promotions section. Center native
+wallet content up to 520 dp wide. Keep the principal actions for sending, topping up and viewing a
+receipt in a footer above the Android system inset. Let the preceding content scroll independently.
+Use at least 48 dp of touch area for active controls.
 
 ## Elevation & Depth
 
@@ -149,7 +153,9 @@ Use flat surfaces, rounded clips and hairlines to define groups. Home's dashboar
 
 ## Shapes
 
-Use 14 dp corners on standard controls, 17 dp on amount cards, 18 dp on shortcut tiles and 20 dp on details cards. Use the 28 dp radius for the lower corners of the Home panel and prominent introductory surfaces. Crop avatars to circles.
+Use 14 dp corners on standard controls, 17 dp on amount cards, 18 dp on shortcut tiles and 20 dp on
+details and introductory cards. Use the 28 dp radius for the lower corners of the Home panel. Crop
+avatars to circles.
 
 ## Motion
 
@@ -175,9 +181,8 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   portrait share a wallet-red gradient. The toolbar stays in place while the portrait and account ID
   scroll away. A light panel with rounded top corners holds white menu rows. My Profile and Extras
   open within the sidebar. Log out uses the same row design directly below Merchant Mode.
-- **Onboarding** uses a dotted introduction panel.
-- **Sign-in and sign-up** use a red header with rounded Doto titles, a white form panel,
-  separate rounded fields, and the account switch below.
+- **Onboarding** uses a dotted introduction panel. Sign-in and sign-up use smooth white form panels
+  with the account switch below.
 - **Notifications** slides up over dimmed Home. The light sheet has a drag handle, Material 3
   primary tabs with a sliding red pill on a white track, and white notification cards grouped by date.
   Tabs are My Alerts, Transactions, and Announcements. My Alerts opens by default. Unread cards
@@ -185,7 +190,8 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
 - **Transaction Details** opens over the selected notification tab and uses the same sheet background,
   rounded corners, drag handle, and dimming. A photo or initials sit beside the signed amount. A
   dashed divider separates the summary from the receipt rows.
-- **Calendar** uses neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
+- **Calendar** uses an empty-state panel until transaction history is available.
+- **Checkout** uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
 
 ## Do's and Don'ts
 

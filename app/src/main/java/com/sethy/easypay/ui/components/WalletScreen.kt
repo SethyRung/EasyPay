@@ -49,7 +49,7 @@ internal fun WalletScreen(
     snackbarHost: @Composable () -> Unit = {},
     footer: @Composable (ColumnScope.() -> Unit)? = null,
     containerColor: Color = Canvas,
-    titleStyle: TextStyle? = null,
+    titleStyle: TextStyle = EasyPayTypography.pixelTitle,
     backEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {

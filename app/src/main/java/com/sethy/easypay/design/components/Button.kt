@@ -23,7 +23,23 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.sethy.easypay.design.*
+import com.sethy.easypay.design.Canvas
+import com.sethy.easypay.design.ControlOutline
+import com.sethy.easypay.design.EasyPayDimens
+import com.sethy.easypay.design.EasyPayTheme
+import com.sethy.easypay.design.EasyPayTypography
+import com.sethy.easypay.design.Hairline
+import com.sethy.easypay.design.HairlineSoft
+import com.sethy.easypay.design.Ink
+import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OnDark
+import com.sethy.easypay.design.OnDarkSoft
+import com.sethy.easypay.design.OnPrimary
+import com.sethy.easypay.design.Primary
+import com.sethy.easypay.design.PrimaryActive
+import com.sethy.easypay.design.PrimaryDisabled
+import com.sethy.easypay.design.SurfaceCard
+import com.sethy.easypay.design.SurfaceDarkElevated
 
 @Composable
 fun ButtonPrimary(
@@ -80,8 +96,7 @@ fun ButtonSecondary(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    borderColor: Color = Hairline,
-    containerColor: Color = Canvas
+    borderColor: Color = ControlOutline
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -90,7 +105,7 @@ fun ButtonSecondary(
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(1.dp, if (enabled) borderColor else Hairline),
         colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
+            containerColor = SurfaceCard,
             contentColor = Ink,
             disabledContainerColor = Canvas.copy(alpha = 0.5f),
             disabledContentColor = Muted
