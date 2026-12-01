@@ -47,9 +47,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -84,13 +86,17 @@ import com.sethy.easypay.design.AccentAmber
 import com.sethy.easypay.design.Body
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Error
-import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.MutedSoft
 import com.sethy.easypay.design.OnPrimary
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.EasyPaySnackbarHost
+import com.sethy.easypay.design.components.WalletSheetBackground
+import com.sethy.easypay.design.components.WalletSheetHandle
+import com.sethy.easypay.design.components.WalletSheetScrim
+import com.sethy.easypay.design.components.WalletSheetShape
 import com.sethy.easypay.ui.components.WalletEmptyState
+import com.sethy.easypay.ui.transactions.TransactionDetailSheet
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -99,14 +105,12 @@ import java.util.Date
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val SheetBackground = Color(0xFFF2F2F2)
 private val TransactionBadgeColor = Color(0xFF075774)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NotificationsSheet(
     onDismissRequest: () -> Unit,
-    onNavigateToTransactionDetail: (String) -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -122,15 +126,17 @@ internal fun NotificationsSheet(
     val statusBars = WindowInsets.statusBars
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val navigateToDetail by rememberUpdatedState(onNavigateToTransactionDetail)
+    var receiptId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(viewModel, sheetState) {
         viewModel.onEvent(NotificationsEvent.Load)
         viewModel.effect.collect { effect ->
             when (effect) {
                 is NotificationsEffect.NavigateToTransactionDetail -> {
-                    sheetState.hide()
-                    navigateToDetail(effect.id)
+                    if (receiptId == null && sheetState.targetValue != SheetValue.Hidden) {
+                        sheetState.expand()
+                        receiptId = effect.id
+                    }
                 }
             }
         }
@@ -148,23 +154,15 @@ internal fun NotificationsSheet(
         onDismissRequest = onDismissRequest,
         modifier = Modifier.drawBehind {
             if (expanded) {
-                drawRect(SheetBackground, size = Size(size.width, statusBars.getTop(this).toFloat()))
+                drawRect(WalletSheetBackground, size = Size(size.width, statusBars.getTop(this).toFloat()))
             }
         }.statusBarsPadding(),
         sheetState = sheetState,
-        shape = if (expanded) RectangleShape else RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        containerColor = SheetBackground,
+        shape = if (expanded) RectangleShape else WalletSheetShape,
+        containerColor = WalletSheetBackground,
         contentColor = Body,
-        scrimColor = Color.Black.copy(alpha = 0.60f),
-        dragHandle = if (expanded) null else {
-            {
-                Box(
-                    Modifier.padding(vertical = 8.dp)
-                        .size(width = 40.dp, height = 4.dp)
-                        .background(Hairline, CircleShape)
-                )
-            }
-        },
+        scrimColor = WalletSheetScrim,
+        dragHandle = if (expanded) null else { { WalletSheetHandle() } },
         properties = ModalBottomSheetProperties(
             isAppearanceLightStatusBars = expanded,
             isAppearanceLightNavigationBars = true
@@ -200,10 +198,15 @@ internal fun NotificationsSheet(
                         exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
                     ) {
                         IconButton(
-                            onClick = { scope.launch { sheetState.partialExpand() } },
+                            onClick = {
+                                scope.launch {
+                                    sheetState.hide()
+                                    if (!sheetState.isVisible) onDismissRequest()
+                                }
+                            },
                             enabled = expanded
                         ) {
-                            Icon(Lucide.ChevronLeft, contentDescription = "Back")
+                            Icon(Lucide.ChevronLeft, contentDescription = "Close notifications")
                         }
                     }
                     Text(
@@ -253,6 +256,10 @@ internal fun NotificationsSheet(
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
+    }
+
+    receiptId?.let { id ->
+        TransactionDetailSheet(transactionId = id, onDismissRequest = { receiptId = null })
     }
 }
 

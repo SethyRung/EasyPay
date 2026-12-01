@@ -6,10 +6,10 @@ An Android wallet demo built with **Jetpack Compose** and **Material 3**. See [D
 
 - **Onboarding** — animated welcome flow with step indicator
 - **Authentication** — email/password login and multi-step registration with password strength meter
-- **Home** — balance visibility toggle, dotted shortcut grid, promotions, and recent activity via Analytics
+- **Home** — balance visibility toggle, dotted shortcut grid, and promotions
 - **Send Money** — decimal amount entry and transfer confirmation
-- **Transaction Detail** — red amount card, status badge, and receipt details
-- **Notifications** — grouped by date, tabbed by category
+- **Transaction Details** — receipt bottom sheet with a signed amount, avatar or initials, status, fee, and reference
+- **Notifications** — grouped by date and category, with receipts that open Transaction Details
 - **Profile** — user info, logout with confirmation
 
 ## Architecture

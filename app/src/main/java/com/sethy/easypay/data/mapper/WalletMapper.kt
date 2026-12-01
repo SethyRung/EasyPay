@@ -31,7 +31,7 @@ fun TransactionResponse.toTransaction(): Transaction = Transaction(
 
 fun TransferReceiptDto.toTransaction(): Transaction = Transaction(
     id = id,
-    recipientName = recipientUserId,
+    recipientName = "",
     amount = amount,
     type = TransactionType.SENT,
     timestamp = parseDateToMillis(createdAt),

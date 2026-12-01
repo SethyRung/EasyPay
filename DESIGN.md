@@ -166,7 +166,7 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   through the transition. The balance uses a pixel readout with a visibility toggle. The
   shortcut grid uses charcoal Lucide icons and an outline heart for Favorites. Mini Apps opens the
   Store.
-- **Amounts** on Home, Top up, transaction details and checkout use the shared red card.
+- **Amounts** on Home, Top up and checkout use the shared red card.
 - **Send money** uses a red Savings balance card, a recipient picker and an outlined amount
   field on white that opens Android’s decimal keyboard. Transfer confirmation uses a green
   check and a white receipt with the amount in red.
@@ -182,6 +182,9 @@ Use direct labels such as “Send,” “Top up,” and “Confirm payment.” D
   primary tabs with a sliding red pill on a white track, and white notification cards grouped by date.
   Tabs are My Alerts, Transactions, and Announcements. My Alerts opens by default. Unread cards
   have a red indicator. Empty tabs center a muted bell and a “No Notifications” message below the tabs.
+- **Transaction Details** opens over the selected notification tab and uses the same sheet background,
+  rounded corners, drag handle, and dimming. A photo or initials sit beside the signed amount. A
+  dashed divider separates the summary from the receipt rows.
 - **Calendar** uses neutral surfaces, dark icons and visually separate sections. Checkout uses the same wallet tokens in the native sheet. Store content in the WebView keeps its own styling.
 
 ## Do's and Don'ts

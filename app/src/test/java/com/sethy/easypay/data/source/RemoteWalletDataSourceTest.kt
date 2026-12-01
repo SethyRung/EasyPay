@@ -138,16 +138,16 @@ class RemoteWalletDataSourceTest {
             recipientUserId = "u-2",
             amountMinor = 2500,
             amount = 25.0,
-            feeMinor = 0,
-            fee = 0.0,
-            totalDebitMinor = 2500,
-            totalDebit = 25.0,
+            feeMinor = 200,
+            fee = 2.0,
+            totalDebitMinor = 2700,
+            totalDebit = 27.0,
             status = "completed",
             idempotencyKey = "uuid",
             note = null,
             createdAt = "2026-07-16T10:00:00Z",
             senderBalanceBeforeMinor = 100000,
-            senderBalanceAfterMinor = 97500,
+            senderBalanceAfterMinor = 97300,
             recipientBalanceBeforeMinor = 0,
             recipientBalanceAfterMinor = 2500
         )
@@ -160,9 +160,11 @@ class RemoteWalletDataSourceTest {
 
         val result = createDataSource().getTransfer("tr-9")
 
-        assertTrue(result.isSuccess)
-        assertEquals("tr-9", result.getOrNull()!!.id)
-        assertEquals(25.0, result.getOrNull()!!.amount, 0.0)
+        val transaction = result.getOrThrow()
+        assertEquals("tr-9", transaction.id)
+        assertEquals(25.0, transaction.amount, 0.0)
+        assertEquals(200L, transaction.feeMinor)
+        assertEquals("", transaction.recipientName)
     }
 
     // ─── payBill ────────────────────────────────────────────────────────────

@@ -20,9 +20,5 @@ sealed class Route(val route: String) {
             "transferSuccess?recipientPhone=${Uri.encode(recipientPhone)}&amount=$amount&feeMinor=$feeMinor&totalDebitMinor=$totalDebitMinor"
     }
 
-    data object TransactionDetail : Route("transactionDetail/{id}") {
-        fun create(id: String) = "transactionDetail/$id"
-    }
-
     data object Calendar : Route("calendar")
 }

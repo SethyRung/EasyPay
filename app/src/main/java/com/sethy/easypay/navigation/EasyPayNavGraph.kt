@@ -56,7 +56,6 @@ import com.sethy.easypay.ui.send.SendMoneyScreen
 import com.sethy.easypay.ui.send.TransferSuccessScreen
 import com.sethy.easypay.ui.settings.AppSidebar
 import com.sethy.easypay.ui.topup.TopUpScreen
-import com.sethy.easypay.ui.transactions.TransactionDetailScreen
 
 private const val SLIDE_DURATION = 250
 private const val SCALE_DURATION = 400
@@ -182,9 +181,6 @@ fun EasyPayNavGraph(
                             launchSingleTop = true
                         }
                     },
-                    onNavigateToTransactionDetail = { id ->
-                        navController.navigate(Route.TransactionDetail.create(id))
-                    },
                     onNavigateToStore = {
                         navController.navigate(Route.Store.route) {
                             launchSingleTop = true
@@ -201,15 +197,7 @@ fun EasyPayNavGraph(
                     onNavigateToNotifications = { showNotifications = true }
                 )
                 if (showNotifications && backStackEntry?.destination?.route == Route.Home.route) {
-                    NotificationsSheet(
-                        onDismissRequest = { showNotifications = false },
-                        onNavigateToTransactionDetail = { id ->
-                            showNotifications = false
-                            navController.navigate(Route.TransactionDetail.create(id)) {
-                                launchSingleTop = true
-                            }
-                        }
-                    )
+                    NotificationsSheet(onDismissRequest = { showNotifications = false })
                 }
             }
 
@@ -324,17 +312,6 @@ fun EasyPayNavGraph(
                         }
                     }
                 )
-            }
-
-            composable(
-                route = Route.TransactionDetail.route,
-                arguments = listOf(navArgument("id") { type = NavType.StringType }),
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
-            ) {
-                TransactionDetailScreen(onBackClick = { navController.popBackStack() })
             }
 
             dialog(

@@ -48,7 +48,6 @@ internal fun WalletBalanceCard(
     onToggleBalance: () -> Unit,
     onTopUpClick: () -> Unit,
     onSendClick: () -> Unit,
-    onAnalyticsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val currency = remember {
@@ -122,17 +121,18 @@ internal fun WalletBalanceCard(
             Text("Savings", style = EasyPayTypography.bodyMD, color = OnPrimarySoft)
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            WalletAction("Top up", Lucide.Plus, onTopUpClick, Modifier.weight(1f))
-            WalletAction("Send", Lucide.ArrowUpRight, onSendClick, Modifier.weight(1f))
-            WalletAction("Analytics", Lucide.ChartNoAxesColumnIncreasing, onAnalyticsClick, Modifier.weight(1f))
+            WalletAction("Top up", Lucide.Plus, Modifier.weight(1f), onTopUpClick)
+            WalletAction("Send", Lucide.ArrowUpRight, Modifier.weight(1f), onSendClick)
+            WalletAction("Analytics", Lucide.ChartNoAxesColumnIncreasing, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun WalletAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier) {
+private fun WalletAction(label: String, icon: ImageVector, modifier: Modifier, onClick: (() -> Unit)? = null) {
+    val interaction = if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)
     Row(
-        modifier = modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
+        modifier = modifier.heightIn(min = 48.dp).then(interaction),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {

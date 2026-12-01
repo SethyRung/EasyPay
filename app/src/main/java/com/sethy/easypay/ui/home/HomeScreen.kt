@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,11 +48,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sethy.easypay.design.EasyPayTypography
-import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
 import com.sethy.easypay.design.SurfaceCard
-import com.sethy.easypay.ui.components.TransactionItem
 import com.sethy.easypay.ui.home.components.HomeProfileAvatar
 import com.sethy.easypay.ui.home.components.HomePromotions
 import com.sethy.easypay.ui.home.components.HomeToolbar
@@ -68,7 +64,6 @@ import com.sethy.easypay.ui.home.components.WalletShortcuts
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToSendMoney: () -> Unit,
-    onNavigateToTransactionDetail: (String) -> Unit,
     onNavigateToStore: () -> Unit,
     onNavigateToTopUp: () -> Unit,
     onNavigateToNotifications: () -> Unit,
@@ -87,7 +82,6 @@ fun HomeScreen(
             when (effect) {
                 HomeEffect.NavigateToStore -> onNavigateToStore()
                 HomeEffect.NavigateToSendMoney -> onNavigateToSendMoney()
-                is HomeEffect.NavigateToTransactionDetail -> onNavigateToTransactionDetail(effect.id)
             }
         }
     }
@@ -96,7 +90,6 @@ fun HomeScreen(
     val sendMoney = { viewModel.onEvent(HomeEvent.SendMoneyClick) }
     var balanceVisible by rememberSaveable { mutableStateOf(true) }
     var showMessages by rememberSaveable { mutableStateOf(false) }
-    var showActivity by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var greetingHeightPx by remember { mutableIntStateOf(0) }
     val flingBehavior = rememberHomeFlingBehavior(scrollState) { greetingHeightPx }
@@ -148,7 +141,6 @@ fun HomeScreen(
                             onToggleBalance = { balanceVisible = !balanceVisible },
                             onTopUpClick = onNavigateToTopUp,
                             onSendClick = sendMoney,
-                            onAnalyticsClick = { showActivity = true },
                             modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
                         )
                         WalletShortcuts(onMiniApps = openStore)
@@ -195,7 +187,6 @@ fun HomeScreen(
             text = {
                 Column {
                     TextButton(onClick = { showMessages = false; sendMoney() }) { Text("Send money") }
-                    TextButton(onClick = { showMessages = false; showActivity = true }) { Text("View activity") }
                     TextButton(onClick = { showMessages = false; openStore() }) { Text("Open Mini Apps") }
                     TextButton(onClick = { showMessages = false; onOpenSidebar() }) { Text("Settings") }
                     if (isOfflineReview) {
@@ -206,33 +197,6 @@ fun HomeScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showMessages = false }) { Text("Close") } }
-        )
-    }
-
-    if (showActivity) {
-        AlertDialog(
-            onDismissRequest = { showActivity = false },
-            title = { Text("Recent activity") },
-            text = {
-                LazyColumn(
-                    modifier = Modifier.heightIn(max = 360.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    state.transactionsError?.let { message ->
-                        item { Text(message, style = EasyPayTypography.bodySM, color = Error) }
-                    }
-                    if (state.transactions.isEmpty() && !state.isLoading && state.transactionsError == null) {
-                        item { Text("No transactions yet", style = EasyPayTypography.bodyMD, color = Muted) }
-                    }
-                    items(state.transactions, key = { it.id }) { transaction ->
-                        TransactionItem(transaction, onClick = {
-                            showActivity = false
-                            viewModel.onEvent(HomeEvent.TransactionClick(transaction.id))
-                        })
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showActivity = false }) { Text("Close") } }
         )
     }
 }
