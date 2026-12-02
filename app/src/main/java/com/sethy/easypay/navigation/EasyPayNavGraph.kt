@@ -3,10 +3,8 @@
 package com.sethy.easypay.navigation
 
 import android.app.Activity
-import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -31,8 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.core.view.WindowCompat
-import androidx.navigation.FloatingWindow
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.DefaultNavTransitions
@@ -42,26 +41,27 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.sethy.easypay.design.Canvas
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.FullScreenDialogSystemBars
 import com.sethy.easypay.design.components.fullScreenDialogProperties
 import com.sethy.easypay.ui.auth.LoginScreen
 import com.sethy.easypay.ui.auth.SignupScreen
-import com.sethy.easypay.ui.bridge.BridgeEventLogScreen
-import com.sethy.easypay.ui.bridge.BridgeStoreScreen
-import com.sethy.easypay.ui.calendar.CalendarScreen
+import com.sethy.easypay.ui.bridge.BridgeEventLogDialog
+import com.sethy.easypay.ui.bridge.BridgeStoreDialog
+import com.sethy.easypay.ui.calendar.CalendarDialog
 import com.sethy.easypay.ui.home.HomeScreen
-import com.sethy.easypay.ui.miniapps.MiniAppsScreen
+import com.sethy.easypay.ui.miniapps.MiniAppsDialog
 import com.sethy.easypay.ui.notifications.NotificationsSheet
 import com.sethy.easypay.ui.onboarding.OnboardingScreen
-import com.sethy.easypay.ui.send.SendMoneyScreen
-import com.sethy.easypay.ui.send.TransferSuccessScreen
-import com.sethy.easypay.ui.settings.AppSidebar
-import com.sethy.easypay.ui.topup.TopUpScreen
+import com.sethy.easypay.ui.send.SendMoneyDialog
+import com.sethy.easypay.ui.send.TransferSuccessDialog
+import com.sethy.easypay.ui.settings.SettingsDialog
+import com.sethy.easypay.ui.topup.TopUpDialog
 
 private const val SLIDE_DURATION = 250
 private const val SCALE_DURATION = 400
+
+private val transferDialogProperties = fullScreenDialogProperties("Send money")
 
 @Composable
 fun EasyPayNavGraph(
@@ -72,28 +72,22 @@ fun EasyPayNavGraph(
     val isOfflineReview = onExitOfflineReview != null
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    val activeRoute = currentRoute ?: startDestination
+    val activeRoute = backStackEntry?.destination?.route ?: startDestination
     val entryRoute = activeRoute == Route.Onboarding.route ||
         activeRoute == Route.Login.route || activeRoute == Route.Signup.route
-    val transferRoute = activeRoute == Route.SendMoney.route || activeRoute == Route.TransferSuccess.route
     val view = LocalView.current
     SideEffect {
-        if (activeRoute == Route.Store.route) return@SideEffect
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !entryRoute
     }
-    val handlesBottomInset =
-        activeRoute == Route.Home.route || activeRoute == Route.MiniApps.route ||
-            backStackEntry?.destination is FloatingWindow
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBars.only(
-            if (handlesBottomInset) WindowInsetsSides.Horizontal
-            else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+            if (entryRoute) WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+            else WindowInsetsSides.Horizontal
         ),
-        containerColor = if (entryRoute || transferRoute || activeRoute == Route.Home.route) SurfaceCard else Canvas
+        containerColor = SurfaceCard
     ) { padding ->
         NavHost(
             navController = navController,
@@ -107,22 +101,12 @@ fun EasyPayNavGraph(
             popEnterTransition = { defaultPopEnter() },
             popExitTransition = { defaultPopExit() },
             predictivePopEnterTransition = { swipeEdge ->
-                if (isSignupToLogin() || isMiniAppsToHome()) EnterTransition.None
+                if (isSignupToLogin()) EnterTransition.None
                 else DefaultNavTransitions.predictivePopEnterTransition(this, swipeEdge)
             },
             predictivePopExitTransition = { swipeEdge ->
-                when {
-                    isSignupToLogin() -> defaultPopExit()
-                    isMiniAppsToHome() -> slideOutOfContainer(
-                        towards = if (swipeEdge == BackEventCompat.EDGE_RIGHT) {
-                            AnimatedContentTransitionScope.SlideDirection.Left
-                        } else {
-                            AnimatedContentTransitionScope.SlideDirection.Right
-                        },
-                        animationSpec = tween(SLIDE_DURATION, easing = LinearEasing)
-                    )
-                    else -> DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
-                }
+                if (isSignupToLogin()) defaultPopExit()
+                else DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
             }
         ) {
             composable(
@@ -216,14 +200,12 @@ fun EasyPayNavGraph(
                 }
             }
 
-            composable(
+            dialog(
                 route = Route.MiniApps.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+                dialogProperties = fullScreenDialogProperties("Mini Apps")
             ) {
-                MiniAppsScreen(
+                FullScreenDialogSystemBars()
+                MiniAppsDialog(
                     onBack = { navController.popBackStack() },
                     onOpenGlitchStore = {
                         navController.navigate(Route.Store.route) {
@@ -233,27 +215,22 @@ fun EasyPayNavGraph(
                 )
             }
 
-            composable(
+            dialog(
                 route = Route.Store.route,
-                enterTransition = { slideLeftEnter() },
-                exitTransition = { slideLeftExit() },
-                popEnterTransition = { slideRightEnter() },
-                popExitTransition = { slideRightExit() }
+                dialogProperties = fullScreenDialogProperties("Glitch Store")
             ) {
-                BridgeStoreScreen(
+                BridgeStoreDialog(
                     onBackClick = { navController.popBackStack() },
                     isOfflineReview = isOfflineReview
                 )
             }
 
-            composable(
+            dialog(
                 route = Route.TopUp.route,
-                enterTransition = { slideUpEnter() },
-                exitTransition = { slideDownExit() },
-                popEnterTransition = { slideUpEnter() },
-                popExitTransition = { slideDownExit() }
+                dialogProperties = fullScreenDialogProperties("Top up")
             ) {
-                TopUpScreen(
+                FullScreenDialogSystemBars()
+                TopUpDialog(
                     onBackClick = { navController.popBackStack() },
                     onDone = { navController.popBackStack() }
                 )
@@ -264,7 +241,7 @@ fun EasyPayNavGraph(
                 dialogProperties = fullScreenDialogProperties("Bridge event log")
             ) {
                 FullScreenDialogSystemBars()
-                BridgeEventLogScreen(
+                BridgeEventLogDialog(
                     onBackClick = { navController.popBackStack() }
                 )
             }
@@ -273,7 +250,7 @@ fun EasyPayNavGraph(
                 route = Route.Sidebar.route,
                 dialogProperties = fullScreenDialogProperties("Settings")
             ) {
-                AppSidebar(
+                SettingsDialog(
                     onNavigateToLogin = onExitOfflineReview ?: {
                         navController.navigate(Route.Login.route) {
                             popUpTo(Route.Home.route) { inclusive = true }
@@ -287,14 +264,12 @@ fun EasyPayNavGraph(
                 )
             }
 
-            composable(
+            dialog(
                 route = Route.SendMoney.route,
-                enterTransition = { slideUpEnter() },
-                exitTransition = { slideDownExit() },
-                popEnterTransition = { slideUpEnter() },
-                popExitTransition = { slideDownExit() }
+                dialogProperties = transferDialogProperties
             ) {
-                SendMoneyScreen(
+                FullScreenDialogSystemBars()
+                SendMoneyDialog(
                     onNavigateToTransferSuccess = { transfer ->
                         navController.navigate(
                             Route.TransferSuccess.create(
@@ -308,7 +283,7 @@ fun EasyPayNavGraph(
                 )
             }
 
-            composable(
+            dialog(
                 route = Route.TransferSuccess.route,
                 arguments = listOf(
                     navArgument("recipientPhone") { type = NavType.StringType },
@@ -316,15 +291,13 @@ fun EasyPayNavGraph(
                     navArgument("feeMinor") { type = NavType.LongType },
                     navArgument("totalDebitMinor") { type = NavType.LongType }
                 ),
-                enterTransition = { scaleFadeEnter() },
-                exitTransition = { fadeOut(tween(SLIDE_DURATION)) },
-                popEnterTransition = { scaleFadeEnter() },
-                popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
+                dialogProperties = transferDialogProperties
             ) { backStackEntry ->
+                FullScreenDialogSystemBars()
                 val args = requireNotNull(backStackEntry.arguments)
                 val recipientPhone = requireNotNull(args.getString("recipientPhone"))
                 val amount = requireNotNull(args.getString("amount")).toDouble()
-                TransferSuccessScreen(
+                TransferSuccessDialog(
                     recipientPhone = recipientPhone,
                     amount = amount,
                     feeMinor = args.getLong("feeMinor"),
@@ -336,7 +309,8 @@ fun EasyPayNavGraph(
                         navController.navigate(Route.SendMoney.route) {
                             popUpTo(Route.Home.route)
                         }
-                    }
+                    },
+                    modifier = Modifier.semantics { paneTitle = "Transfer successful" }
                 )
             }
 
@@ -345,7 +319,7 @@ fun EasyPayNavGraph(
                 dialogProperties = fullScreenDialogProperties("Calendar")
             ) {
                 FullScreenDialogSystemBars()
-                CalendarScreen(onBackClick = { navController.popBackStack() })
+                CalendarDialog(onBackClick = { navController.popBackStack() })
             }
         }
     }
@@ -355,9 +329,6 @@ fun EasyPayNavGraph(
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSignupToLogin() =
     initialState.destination.route == Route.Signup.route && targetState.destination.route == Route.Login.route
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isMiniAppsToHome() =
-    initialState.destination.route == Route.MiniApps.route && targetState.destination.route == Route.Home.route
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.defaultEnter() =
     fadeIn(tween(SLIDE_DURATION))
@@ -406,24 +377,6 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.slideRightExit() =
             stiffness = Spring.StiffnessMediumLow
         )
     ) + fadeOut(tween(SLIDE_DURATION))
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.slideUpEnter() =
-    slideIntoContainer(
-        towards = AnimatedContentTransitionScope.SlideDirection.Up,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        )
-    ) + fadeIn(tween(350))
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.slideDownExit() =
-    slideOutOfContainer(
-        towards = AnimatedContentTransitionScope.SlideDirection.Down,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        )
-    ) + fadeOut(tween(300))
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.scaleFadeEnter() =
     scaleIn(

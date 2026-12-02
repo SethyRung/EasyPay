@@ -36,7 +36,7 @@ import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.ui.components.WalletScreen
 
 @Composable
-internal fun MiniAppsScreen(onBack: () -> Unit, onOpenGlitchStore: () -> Unit) {
+internal fun MiniAppsDialog(onBack: () -> Unit, onOpenGlitchStore: () -> Unit) {
     WalletScreen(
         title = "Mini Apps",
         onBack = onBack,

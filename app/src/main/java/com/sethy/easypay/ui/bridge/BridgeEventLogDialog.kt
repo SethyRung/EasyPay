@@ -51,7 +51,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun BridgeEventLogScreen(
+fun BridgeEventLogDialog(
     viewModel: BridgeEventLogViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -173,8 +173,8 @@ private fun IconDot(icon: ImageVector, tint: Color) {
 
 @Preview
 @Composable
-private fun BridgeEventLogScreenPreview() {
+private fun BridgeEventLogDialogPreview() {
     EasyPayTheme {
-        BridgeEventLogScreen(onBackClick = {})
+        BridgeEventLogDialog(onBackClick = {})
     }
 }

@@ -68,7 +68,7 @@ import java.math.BigDecimal
 import java.util.Locale
 
 @Composable
-fun TopUpScreen(
+fun TopUpDialog(
     viewModel: TopUpViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
     onDone: () -> Unit,
@@ -294,7 +294,7 @@ private fun formatUsdMinor(amount: Long): String = String.format(Locale.US, "$%,
 
 @Preview
 @Composable
-private fun TopUpScreenPreview() {
+private fun TopUpDialogPreview() {
     EasyPayTheme {
         TopUpContent(TopUpUiState(balance = 240.0, amountInput = "25.00"), listOf(10, 25, 50, 100), {}, {}, {})
     }

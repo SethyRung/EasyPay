@@ -8,16 +8,19 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,7 +35,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ArrowLeft
@@ -66,10 +66,11 @@ import com.sethy.easypay.design.OnPrimary
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.EasyPayErrorBanner
+import com.sethy.easypay.design.components.FullScreenDialogSystemBars
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BridgeStoreScreen(
+fun BridgeStoreDialog(
     viewModel: BridgeStoreViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -132,8 +133,9 @@ fun BridgeStoreScreen(
         )
 
         Box(
-            modifier = Modifier.fillMaxWidth().weight(1f).imePadding()
+            modifier = Modifier.fillMaxWidth().weight(1f)
                 .background(SurfaceCard)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
         ) {
             AndroidView(modifier = Modifier.fillMaxSize(), factory = { webView })
 
@@ -206,19 +208,10 @@ private fun BridgeStoreToolbar(
     onInfo: () -> Unit,
     onClose: () -> Unit
 ) {
-    val window = LocalActivity.current?.window
-    val view = LocalView.current
-    val insets = remember(window, view) { window?.let { WindowCompat.getInsetsController(it, view) } }
     // Black and white have equal contrast at this background luminance.
     val useDarkIcons = background.luminance() > 0.179f
     val foreground = if (useDarkIcons) Color.Black else OnPrimary
-    DisposableEffect(insets) {
-        val previouslyLight = insets?.isAppearanceLightStatusBars
-        onDispose {
-            if (previouslyLight != null) insets.isAppearanceLightStatusBars = previouslyLight
-        }
-    }
-    SideEffect { insets?.isAppearanceLightStatusBars = useDarkIcons }
+    FullScreenDialogSystemBars(darkStatusIcons = useDarkIcons)
 
     TopAppBar(
         title = { Text("Glitch Store", style = EasyPayTypography.titleLG) },
@@ -294,7 +287,7 @@ private fun rememberBridgeWebView(
                     val desc = error?.description?.toString() ?: "Unknown error"
                     val url = request?.url?.toString() ?: "?"
                     android.util.Log.w(
-                        "BridgeStoreScreen",
+                        "BridgeStoreDialog",
                         "WebView error code=$code url=$url desc=$desc"
                     )
                     if (request?.isForMainFrame != false) {
@@ -310,7 +303,7 @@ private fun rememberBridgeWebView(
                     val code = errorResponse?.statusCode ?: -1
                     val url = request?.url?.toString() ?: "?"
                     android.util.Log.w(
-                        "BridgeStoreScreen",
+                        "BridgeStoreDialog",
                         "WebView HTTP error code=$code url=$url"
                     )
                     if (request?.isForMainFrame != false && code in 400..599) {
@@ -345,8 +338,8 @@ internal fun Uri.hasSameOriginAs(other: Uri): Boolean =
 
 @Preview
 @Composable
-private fun BridgeStoreScreenPreview() {
+private fun BridgeStoreDialogPreview() {
     EasyPayTheme {
-        BridgeStoreScreen(onBackClick = {})
+        BridgeStoreDialog(onBackClick = {})
     }
 }

@@ -8,7 +8,7 @@ import com.sethy.easypay.ui.components.WalletEmptyState
 import com.sethy.easypay.ui.components.WalletScreen
 
 @Composable
-fun CalendarScreen(
+fun CalendarDialog(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

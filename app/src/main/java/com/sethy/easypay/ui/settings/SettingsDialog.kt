@@ -92,7 +92,7 @@ private enum class SidebarPage(val title: String) {
 }
 
 @Composable
-fun AppSidebar(
+fun SettingsDialog(
     onClose: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onNavigateToCalendar: () -> Unit,

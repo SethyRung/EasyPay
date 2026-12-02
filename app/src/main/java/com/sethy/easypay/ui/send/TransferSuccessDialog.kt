@@ -39,7 +39,7 @@ import com.sethy.easypay.design.components.ButtonSecondary
 import com.sethy.easypay.design.components.PulsingCheckIcon
 
 @Composable
-fun TransferSuccessScreen(
+fun TransferSuccessDialog(
     recipientPhone: String,
     amount: Double,
     feeMinor: Long,
@@ -113,9 +113,9 @@ fun TransferSuccessScreen(
 
 @Preview
 @Composable
-private fun TransferSuccessScreenPreview() {
+private fun TransferSuccessDialogPreview() {
     EasyPayTheme {
-        TransferSuccessScreen(
+        TransferSuccessDialog(
             recipientPhone = "+12025550104",
             amount = 25.0,
             feeMinor = 200,

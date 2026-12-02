@@ -29,17 +29,19 @@ SDK levels and check dependency requirements before lowering the minimum.
 
 ## Where to work
 
-- **Screens** live in `ui/<feature>/` alongside their ViewModels and UI contracts. Keep
-  feature-specific composables there and shared wallet composables in `ui/components/`. Scope
-  `hiltViewModel()` to screen entry points. Mirror feature packages under `app/src/test/java/`.
+- **UI** lives in `ui/<feature>/` alongside ViewModels and UI contracts. Name entry files
+  `*Screen.kt`, `*Dialog.kt`, or `*Sheet.kt` according to how they open. Keep shared wallet
+  composables in `ui/components/`. Scope `hiltViewModel()` to feature entry points. Mirror feature
+  packages under `app/src/test/java/`.
 - **Navigation** starts at `MainActivity.kt`, then `navigation/AuthGate.kt` and
-  `navigation/EasyPayNavGraph.kt`.
+  `navigation/EasyPayNavGraph.kt`. Onboarding, Login, Sign up, and Home are regular screens.
+  Open flows from Home as full-screen dialogs or bottom sheets.
 - **Networking** uses Retrofit, OkHttp, and Kotlinx Serialization. Inject APIs through `di/NetworkModule.kt`.
 - **Backend configuration** lives in `app/build.gradle.kts`. Debug uses `10.0.2.2` for the API and
   store. `di/DataSourceModule.kt` selects mock wallet data during offline review. Review profile
   fixtures live in `app/src/debug/assets/data/`. Local cleartext exceptions live in
   `app/src/main/res/xml/network_security_config.xml`.
-- **Store and WebView bridge** start in `ui/bridge/BridgeStoreScreen.kt` and
+- **Store and WebView bridge** start in `ui/bridge/BridgeStoreDialog.kt` and
   `bridge/StoreEntryBridge.kt`. Check `bridge/BridgeContract.kt`, `bridge/BridgeController.kt`, and
   the tests under `app/src/test/java/com/sethy/easypay/bridge/` when changing bridge messages or
   payment callbacks.

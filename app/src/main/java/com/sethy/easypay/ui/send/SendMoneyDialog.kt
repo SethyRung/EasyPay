@@ -73,7 +73,7 @@ import com.sethy.easypay.ui.components.WalletScreen
 import java.util.Locale
 
 @Composable
-fun SendMoneyScreen(
+fun SendMoneyDialog(
     onNavigateToTransferSuccess: (TransferCompleted) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -321,7 +321,7 @@ internal fun formatTransferUsd(amount: Double): String = String.format(Locale.US
 
 @Preview
 @Composable
-private fun SendMoneyScreenPreview() {
+private fun SendMoneyDialogPreview() {
     EasyPayTheme {
         SendMoneyContent(
             state = SendMoneyUiState(amount = "25.00", balance = 947.0, feeMinor = 200, isFeeLoading = false),
