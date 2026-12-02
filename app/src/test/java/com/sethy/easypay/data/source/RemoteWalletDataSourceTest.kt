@@ -256,21 +256,16 @@ class RemoteWalletDataSourceTest {
     // ─── error mapping ──────────────────────────────────────────────────────
 
     @Test
-    fun `payBill returns failure with UnexpectedException on HttpException`() = runTest {
+    fun pay_bill_preserves_http_error_code_and_cause() = runTest {
         val errorBody = "Bad request".toResponseBody("application/json".toMediaType())
-        whenever(walletApi.payBill(any())).thenThrow(
-            HttpException(Response.error<Any>(400, errorBody))
-        )
+        val httpError = HttpException(Response.error<Any>(400, errorBody))
+        whenever(walletApi.payBill(any())).thenThrow(httpError)
 
         val result = createDataSource().payBill("b", "a", 10.0, null)
 
-        assertTrue("expected failure, got $result", result.isFailure)
-        val ex = result.exceptionOrNull()
-        assertNotNull(ex)
-        assertTrue(
-            "expected UnexpectedException, got ${ex!!::class.simpleName}",
-            ex is BaseRepository.UnexpectedException
-        )
+        val error = result.exceptionOrNull() as BaseRepository.ApiException
+        assertEquals("HTTP_400", error.code)
+        assertEquals(httpError, error.cause)
     }
 
     @Test

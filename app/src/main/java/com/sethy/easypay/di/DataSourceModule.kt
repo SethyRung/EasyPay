@@ -16,7 +16,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.json.Json
 import javax.inject.Provider
 import javax.inject.Singleton
 
@@ -44,7 +43,6 @@ object DataSourceModule {
     @Singleton
     fun provideAuthDataSource(
         authApi: AuthApi,
-        authSessionNotifier: AuthSessionNotifier,
-        json: Json
-    ): AuthDataSource = RemoteAuthDataSource(authApi, authSessionNotifier, json)
+        authSessionNotifier: AuthSessionNotifier
+    ): AuthDataSource = RemoteAuthDataSource(authApi, authSessionNotifier)
 }

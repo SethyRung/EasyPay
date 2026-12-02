@@ -7,6 +7,7 @@ import com.sethy.easypay.data.auth.AuthSessionNotifier
 import com.sethy.easypay.data.dto.BillPaymentRequest
 import com.sethy.easypay.data.dto.CreateTransferDto
 import com.sethy.easypay.data.dto.TopUpRequest
+import com.sethy.easypay.data.dto.requireSession
 import com.sethy.easypay.data.mapper.toBalance
 import com.sethy.easypay.data.mapper.toBillPayment
 import com.sethy.easypay.data.mapper.toNotification
@@ -33,7 +34,7 @@ class RemoteWalletDataSource @Inject constructor(
     }
 
     override suspend fun getUser(): Result<User> = safeApiCall {
-        authApi.getSession()
+        authApi.getSession().requireSession()
     }.map { it.user.toUser() }
 
     override suspend fun getBalance(): Result<Double> = safeApiCall {

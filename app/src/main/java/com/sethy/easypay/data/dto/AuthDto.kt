@@ -52,3 +52,10 @@ data class SessionResponse(
     val user: UserDto,
     val session: SessionDto
 )
+
+internal fun ApiResponse<SessionResponse>.requireSession(): ApiResponse<SessionResponse> =
+    if (status.code == ApiResponseCode.Success.value && data == null) {
+        copy(status = status.copy(code = ApiResponseCode.Unauthorized.value, message = "Session expired"))
+    } else {
+        this
+    }

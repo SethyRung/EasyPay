@@ -5,9 +5,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ApiResponse<T>(
     val status: Status,
-    val data: T?,
+    val data: T? = null,
     val meta: Meta? = null
 )
+
+@Serializable
+data class ActionResponse(val success: Boolean)
 
 @Serializable
 data class Status(
