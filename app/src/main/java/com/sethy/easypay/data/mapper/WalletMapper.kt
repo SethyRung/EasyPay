@@ -48,7 +48,9 @@ fun NotificationResponse.toNotification(): Notification = Notification(
     body = body,
     type = runCatching { NotificationType.valueOf(type) }.getOrDefault(NotificationType.INFO),
     timestamp = timestamp,
-    isRead = isRead
+    isRead = isRead,
+    receiptId = receiptId,
+    receiptType = receiptType
 )
 
 fun BillPaymentResponse.toBillPayment(): BillPayment = BillPayment(

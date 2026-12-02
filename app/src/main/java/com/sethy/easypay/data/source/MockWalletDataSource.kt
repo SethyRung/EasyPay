@@ -109,7 +109,9 @@ class MockWalletDataSource @Inject constructor(
             body = "You sent ${"%.2f".format(amount)} to $recipientPhone",
             type = NotificationType.RECEIPT,
             timestamp = transaction.timestamp,
-            isRead = false
+            isRead = false,
+            receiptId = transaction.id,
+            receiptType = "TRANSFER"
         )
         notifications = listOf(notification) + notifications
         return Result.success(transaction)
@@ -195,7 +197,9 @@ class MockWalletDataSource @Inject constructor(
                 body = body,
                 type = NotificationType.RECEIPT,
                 timestamp = tx.timestamp,
-                isRead = false
+                isRead = false,
+                receiptId = tx.id,
+                receiptType = "TRANSFER"
             )
         }
     }

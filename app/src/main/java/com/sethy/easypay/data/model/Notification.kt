@@ -9,5 +9,7 @@ data class Notification(
     val body: String,
     val type: NotificationType,
     val timestamp: Long,
-    val isRead: Boolean
+    val isRead: Boolean,
+    val receiptId: String? = null,
+    val receiptType: String? = null
 )

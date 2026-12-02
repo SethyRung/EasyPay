@@ -35,11 +35,10 @@ class NotificationsViewModel @Inject constructor(
             }
             is NotificationsEvent.NotificationClicked -> {
                 val notification = _state.value.notifications.firstOrNull { it.id == event.id } ?: return
-                if (!notification.isRead) markAsRead(event.id)
-                if (notification.type == NotificationType.RECEIPT) {
-                    viewModelScope.launch {
-                        _effect.send(NotificationsEffect.NavigateToTransactionDetail(event.id))
-                    }
+                if (!notification.isRead) viewModelScope.launch { markAsRead(notification.id) }
+                val receiptId = notification.receiptId
+                if (notification.type == NotificationType.RECEIPT && notification.receiptType == "TRANSFER" && !receiptId.isNullOrBlank()) {
+                    viewModelScope.launch { _effect.send(NotificationsEffect.NavigateToTransactionDetail(receiptId)) }
                 }
             }
             NotificationsEvent.MarkAllRead -> markAllAsRead()
@@ -71,30 +70,26 @@ class NotificationsViewModel @Inject constructor(
         }
     }
 
-    private fun markAsRead(id: String) {
-        viewModelScope.launch {
-            markNotificationRead(id)
-                .onSuccess {
-                    val updated = _state.value.notifications.map {
-                        if (it.id == id) it.copy(isRead = true) else it
-                    }
-                    _state.value = _state.value.copy(notifications = updated)
+    private suspend fun markAsRead(id: String) {
+        markNotificationRead(id)
+            .onSuccess {
+                val updated = _state.value.notifications.map {
+                    if (it.id == id) it.copy(isRead = true) else it
                 }
-                .onFailure { error ->
-                    _state.value = _state.value.copy(
-                        transientErrorMessage = error.message ?: "Failed to mark read"
-                    )
-                }
-        }
+                _state.value = _state.value.copy(notifications = updated)
+            }
+            .onFailure { error ->
+                _state.value = _state.value.copy(
+                    transientErrorMessage = error.message ?: "Failed to mark read"
+                )
+            }
     }
 
     private fun markAllAsRead() {
         viewModelScope.launch {
             _state.value.notifications
                 .filter { !it.isRead }
-                .forEach { markNotificationRead(it.id) }
-            val updated = _state.value.notifications.map { it.copy(isRead = true) }
-            _state.value = _state.value.copy(notifications = updated)
+                .forEach { markAsRead(it.id) }
         }
     }
 }

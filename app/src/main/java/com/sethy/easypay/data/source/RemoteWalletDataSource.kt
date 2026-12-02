@@ -4,6 +4,7 @@ import com.sethy.easypay.data.api.AuthApi
 import com.sethy.easypay.data.api.NotificationApi
 import com.sethy.easypay.data.api.WalletApi
 import com.sethy.easypay.data.auth.AuthSessionNotifier
+import com.sethy.easypay.data.dto.ApiResponseCode
 import com.sethy.easypay.data.dto.BillPaymentRequest
 import com.sethy.easypay.data.dto.CreateTransferDto
 import com.sethy.easypay.data.dto.TopUpRequest
@@ -97,5 +98,7 @@ class RemoteWalletDataSource @Inject constructor(
 
     override suspend fun markNotificationRead(id: String): Result<Unit> = safeApiCall {
         notificationApi.markAsRead(id)
+    }.mapCatching {
+        if (!it.success) throw ApiException("Server did not mark the notification as read", ApiResponseCode.Error.value)
     }
 }
