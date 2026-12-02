@@ -18,7 +18,7 @@ data class TransactionResponse(
     val balanceBeforeMinor: Long,
     val balanceAfterMinor: Long,
     val description: String,
-    val transferId: String?,
+    val transferId: String? = null,
     val createdAt: String
 )
 
