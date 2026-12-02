@@ -120,7 +120,6 @@ private fun SendMoneyContent(
         title = "Send money",
         onBack = onBackClick,
         modifier = modifier,
-        containerColor = SurfaceCard,
         titleStyle = EasyPayTypography.homeDisplay.copy(fontSize = 25.sp),
         backEnabled = !state.isLoading,
         footer = {
@@ -274,7 +273,6 @@ private fun RecipientPicker(
         title = "Choose recipient",
         onBack = onDismiss,
         modifier = modifier,
-        containerColor = SurfaceCard,
         titleStyle = EasyPayTypography.homeDisplay.copy(fontSize = 25.sp),
         footer = {
             ButtonPrimary(

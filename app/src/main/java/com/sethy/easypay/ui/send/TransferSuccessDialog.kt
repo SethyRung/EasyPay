@@ -32,6 +32,7 @@ import com.sethy.easypay.design.EasyPayTheme
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.Ink
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.ButtonPrimary
@@ -48,7 +49,7 @@ fun TransferSuccessDialog(
     onTransferMore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(modifier = modifier, containerColor = SurfaceCard) { insets ->
+    Scaffold(modifier = modifier, containerColor = OverlayBackground) { insets ->
         Column(
             modifier = Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets),
             horizontalAlignment = Alignment.CenterHorizontally

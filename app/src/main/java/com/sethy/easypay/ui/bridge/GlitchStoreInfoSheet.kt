@@ -42,9 +42,9 @@ import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.HairlineSoft
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.SurfaceCard
-import com.sethy.easypay.design.components.WalletSheetBackground
 import com.sethy.easypay.design.components.WalletSheetHandle
 import com.sethy.easypay.design.components.WalletSheetScrim
 import com.sethy.easypay.design.components.WalletSheetShape
@@ -66,7 +66,7 @@ internal fun GlitchStoreInfoSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
         ),
         shape = WalletSheetShape,
-        containerColor = WalletSheetBackground,
+        containerColor = OverlayBackground,
         contentColor = Ink,
         scrimColor = WalletSheetScrim,
         dragHandle = { WalletSheetHandle() },

@@ -40,7 +40,6 @@ internal fun MiniAppsDialog(onBack: () -> Unit, onOpenGlitchStore: () -> Unit) {
     WalletScreen(
         title = "Mini Apps",
         onBack = onBack,
-        containerColor = SurfaceCard,
         titleStyle = EasyPayTypography.titleLG
     ) {
         Surface(

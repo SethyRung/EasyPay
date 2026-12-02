@@ -55,6 +55,7 @@ import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
 import com.sethy.easypay.design.OnPrimary
 import com.sethy.easypay.design.Primary
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.PrimarySoft
 import com.sethy.easypay.design.SurfaceCard
 
@@ -65,7 +66,7 @@ internal fun SidebarProfile(
     onBack: () -> Unit
 ) {
     Scaffold(
-        containerColor = SurfaceCard,
+        containerColor = OverlayBackground,
         topBar = {
             Row(
                 modifier = Modifier.fillMaxWidth().statusBarsPadding()
@@ -257,6 +258,7 @@ internal fun LogoutDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = OverlayBackground,
         title = {
             Text(
                 text = "Log out?",

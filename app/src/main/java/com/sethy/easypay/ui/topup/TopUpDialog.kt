@@ -97,7 +97,6 @@ private fun TopUpContent(
         onBack = onBack,
         backEnabled = !state.isLoading,
         modifier = modifier,
-        containerColor = SurfaceCard,
         titleStyle = EasyPayTypography.homeDisplay.copy(fontSize = 25.sp),
         footer = {
             state.errorMessage?.let {

@@ -91,10 +91,10 @@ import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.MutedSoft
 import com.sethy.easypay.design.OnPrimary
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.EasyPaySnackbarHost
-import com.sethy.easypay.design.components.WalletSheetBackground
 import com.sethy.easypay.design.components.WalletSheetHandle
 import com.sethy.easypay.design.components.WalletSheetScrim
 import com.sethy.easypay.design.components.WalletSheetShape
@@ -169,14 +169,14 @@ internal fun NotificationsSheet(
         onDismissRequest = onDismissRequest,
         modifier = Modifier.drawBehind {
             if (expanded) {
-                drawRect(WalletSheetBackground, size = Size(size.width, statusBars.getTop(this).toFloat()))
+                drawRect(OverlayBackground, size = Size(size.width, statusBars.getTop(this).toFloat()))
             }
         }.statusBarsPadding().graphicsLayer {
             translationY = 48.dp.toPx() * backProgress.value
         },
         sheetState = sheetState,
         shape = if (expanded) RectangleShape else WalletSheetShape,
-        containerColor = WalletSheetBackground,
+        containerColor = OverlayBackground,
         contentColor = Body,
         scrimColor = WalletSheetScrim,
         dragHandle = if (expanded) null else { { WalletSheetHandle() } },

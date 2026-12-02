@@ -39,11 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -75,16 +71,13 @@ import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.IconInk
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
-import com.sethy.easypay.design.Primary
-import com.sethy.easypay.design.PrimaryActive
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.FullScreenDialogSystemBars
 import com.sethy.easypay.design.components.dotTexture
 import kotlinx.coroutines.launch
 
-private val SidebarSurface = Color(0xFFF2F2F2)
 private val SidebarBlue = Color(0xFF103B5C)
-private val SidebarPanelShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 
 private enum class SidebarPage(val title: String) {
     Profile("My Profile"),
@@ -129,9 +122,8 @@ fun SettingsDialog(
         }
     }
 
-    val isProfile = page == SidebarPage.Profile
-    FullScreenDialogSystemBars(darkStatusIcons = isProfile)
-    Box(Modifier.fillMaxSize().then(if (isProfile) Modifier else Modifier.sidebarBackdrop())) {
+    FullScreenDialogSystemBars()
+    Box(Modifier.fillMaxSize().background(OverlayBackground)) {
         Column(Modifier.fillMaxSize()) {
             val selected = page
             if (selected == SidebarPage.Profile) {
@@ -205,14 +197,14 @@ private fun SidebarToolbar(title: String, showClose: Boolean, onBack: () -> Unit
                 Icon(
                     if (showClose) Lucide.X else Lucide.ArrowLeft,
                     contentDescription = if (showClose) "Close sidebar" else "Back",
-                    tint = Color.White,
+                    tint = Ink,
                     modifier = Modifier.size(27.dp)
                 )
             }
             Text(
                 title,
                 style = EasyPayTypography.titleLG.copy(fontSize = 24.sp),
-                color = Color.White,
+                color = Ink,
                 modifier = Modifier.semantics { heading() }
             )
         }
@@ -228,8 +220,8 @@ private fun SidebarIdentity(user: User?) {
     ) {
         SidebarPortrait(user)
         if (user != null) {
-            Text(user.name, style = EasyPayTypography.titleLG, color = Color.White, textAlign = TextAlign.Center)
-            Text("App ID: ${user.id}", style = EasyPayTypography.bodySM, color = Color.White, textAlign = TextAlign.Center)
+            Text(user.name, style = EasyPayTypography.titleLG, color = Ink, textAlign = TextAlign.Center)
+            Text("App ID: ${user.id}", style = EasyPayTypography.bodySM, color = Muted, textAlign = TextAlign.Center)
         }
     }
 }
@@ -241,7 +233,7 @@ private fun SidebarPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(
-        modifier.fillMaxWidth().background(SidebarSurface, SidebarPanelShape)
+        modifier.fillMaxWidth()
             .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .navigationBarsPadding(),
         contentAlignment = Alignment.TopCenter
@@ -305,24 +297,5 @@ private fun SidebarFooter(errorMessage: String?) {
         Text("App Version: ${BuildConfig.VERSION_NAME}", style = EasyPayTypography.bodySM, color = Muted)
         Text("🇰🇭  Proudly built in Cambodia", style = EasyPayTypography.titleSM, color = SidebarBlue)
         if (errorMessage != null) Text(errorMessage, style = EasyPayTypography.bodySM, color = Error)
-    }
-}
-
-private fun Modifier.sidebarBackdrop() = drawWithCache {
-    val base = Brush.horizontalGradient(listOf(PrimaryActive, Primary, PrimaryActive))
-    val softLight = Brush.radialGradient(
-        colors = listOf(Primary, Color.Transparent),
-        center = Offset(size.width * 0.78f, size.height * 0.1f),
-        radius = size.width * 0.72f
-    )
-    val softShade = Brush.radialGradient(
-        colors = listOf(lerp(PrimaryActive, Ink, 0.4f), Color.Transparent),
-        center = Offset(size.width * 0.83f, size.width * 0.99f),
-        radius = size.width * 0.54f
-    )
-    onDrawBehind {
-        drawRect(base)
-        drawRect(softLight)
-        drawRect(softShade)
     }
 }

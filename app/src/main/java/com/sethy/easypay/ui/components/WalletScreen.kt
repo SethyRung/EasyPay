@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +35,7 @@ import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.IconInk
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.design.components.TopNav
 import com.sethy.easypay.design.components.dotTexture
@@ -48,7 +48,6 @@ internal fun WalletScreen(
     scroll: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
     footer: @Composable (ColumnScope.() -> Unit)? = null,
-    containerColor: Color = Canvas,
     titleStyle: TextStyle = EasyPayTypography.pixelTitle,
     backEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
@@ -61,14 +60,14 @@ internal fun WalletScreen(
                     title = title,
                     showBackButton = true,
                     onBackClick = onBack,
-                    containerColor = containerColor,
+                    containerColor = OverlayBackground,
                     titleStyle = titleStyle,
                     backEnabled = backEnabled
                 )
             }
         },
         snackbarHost = snackbarHost,
-        containerColor = containerColor
+        containerColor = OverlayBackground
     ) { insets ->
         Column(
             modifier = Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets).imePadding(),

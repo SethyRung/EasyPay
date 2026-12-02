@@ -57,11 +57,11 @@ import com.sethy.easypay.design.Error
 import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.PrimarySoft
 import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.Warning
-import com.sethy.easypay.design.components.WalletSheetBackground
 import com.sethy.easypay.design.components.WalletSheetHandle
 import com.sethy.easypay.design.components.WalletSheetScrim
 import com.sethy.easypay.design.components.WalletSheetShape
@@ -93,7 +93,7 @@ internal fun TransactionDetailSheet(
         modifier = Modifier.semantics { paneTitle = "Transaction details" },
         sheetState = sheetState,
         shape = WalletSheetShape,
-        containerColor = WalletSheetBackground,
+        containerColor = OverlayBackground,
         contentColor = Ink,
         scrimColor = WalletSheetScrim,
         dragHandle = { WalletSheetHandle() },

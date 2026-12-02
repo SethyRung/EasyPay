@@ -14,6 +14,7 @@ val Muted = Color(0xFF61545F)
 val MutedSoft = Color(0xFF645F64)
 
 val Canvas = Color(0xFFECECEC)
+internal val OverlayBackground = Color(0xFFFAFAFA)
 val SurfaceSoft = Color(0xFFDEDEDE)
 val SurfaceCard = Color(0xFFFFFFFF)
 val SurfaceDark = Color(0xFF252325)

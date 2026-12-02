@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.SurfaceCard
 import com.sethy.easypay.ui.home.components.HomeProfileAvatar
 import com.sethy.easypay.ui.home.components.HomePromotions
@@ -183,6 +184,7 @@ fun HomeScreen(
     if (showMessages) {
         AlertDialog(
             onDismissRequest = { showMessages = false },
+            containerColor = OverlayBackground,
             title = { Text("Messages") },
             text = {
                 Column {

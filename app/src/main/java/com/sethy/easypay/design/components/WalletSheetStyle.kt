@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethy.easypay.design.Hairline
 
-internal val WalletSheetBackground = Color(0xFFF2F2F2)
 internal val WalletSheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
 internal val WalletSheetScrim = Color.Black.copy(alpha = 0.60f)
 

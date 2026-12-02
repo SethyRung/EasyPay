@@ -43,6 +43,7 @@ import com.sethy.easypay.design.Geist
 import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
+import com.sethy.easypay.design.OverlayBackground
 import com.sethy.easypay.design.Primary
 import com.sethy.easypay.design.PrimaryActive
 
@@ -139,6 +140,7 @@ internal fun HomePromotions(
     selectedPage?.let(promotions::getOrNull)?.let { promotion ->
         AlertDialog(
             onDismissRequest = { selectedPage = null },
+            containerColor = OverlayBackground,
             title = { Text(promotion.title) },
             text = { Text(promotion.description) },
             confirmButton = {
