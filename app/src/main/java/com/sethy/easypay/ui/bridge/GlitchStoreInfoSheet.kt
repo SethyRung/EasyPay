@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -35,16 +36,21 @@ import com.composables.icons.lucide.Loader
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.TriangleAlert
 import com.sethy.easypay.bridge.BridgeStatus
+import com.sethy.easypay.design.ControlOutline
 import com.sethy.easypay.design.EasyPayRadius
 import com.sethy.easypay.design.EasyPaySpacing
 import com.sethy.easypay.design.EasyPayTypography
 import com.sethy.easypay.design.Error
+import com.sethy.easypay.design.Hairline
 import com.sethy.easypay.design.HairlineSoft
 import com.sethy.easypay.design.Ink
 import com.sethy.easypay.design.Muted
-import com.sethy.easypay.design.OverlayBackground
+import com.sethy.easypay.design.OnDark
+import com.sethy.easypay.design.OnDarkSoft
 import com.sethy.easypay.design.Success
 import com.sethy.easypay.design.SurfaceCard
+import com.sethy.easypay.design.SurfaceDarkElevated
+import com.sethy.easypay.design.SurfaceDarkSoft
 import com.sethy.easypay.design.components.WalletSheetHandle
 import com.sethy.easypay.design.components.WalletSheetScrim
 import com.sethy.easypay.design.components.WalletSheetShape
@@ -56,8 +62,13 @@ import com.sethy.easypay.ui.miniapps.GlitchStoreArtwork
 internal fun GlitchStoreInfoSheet(
     storeAddress: String,
     status: BridgeStatus,
+    backgroundColor: Color,
+    darkForeground: Boolean,
     onDismissRequest: () -> Unit
 ) {
+    val darkTheme = !darkForeground
+    val panelLabelColor = if (darkTheme) OnDarkSoft else Muted
+
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = Modifier.semantics { paneTitle = "Glitch Store info" },
@@ -66,13 +77,13 @@ internal fun GlitchStoreInfoSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
         ),
         shape = WalletSheetShape,
-        containerColor = OverlayBackground,
-        contentColor = Ink,
+        containerColor = backgroundColor,
+        contentColor = if (darkForeground) Color.Black else Color.White,
         scrimColor = WalletSheetScrim,
-        dragHandle = { WalletSheetHandle() },
+        dragHandle = { WalletSheetHandle(color = if (darkTheme) ControlOutline else Hairline) },
         properties = ModalBottomSheetProperties(
             isAppearanceLightStatusBars = false,
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightNavigationBars = darkForeground
         )
     ) {
         Column(
@@ -90,29 +101,31 @@ internal fun GlitchStoreInfoSheet(
                 )
                 Text(
                     "Browse games and check out with your EasyPay wallet.",
-                    style = EasyPayTypography.bodySM,
-                    color = Muted
+                    style = EasyPayTypography.bodySM
                 )
             }
-            WalletPanel {
+            WalletPanel(
+                containerColor = if (darkTheme) SurfaceDarkSoft else SurfaceCard,
+                contentColor = if (darkTheme) OnDark else Ink
+            ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Lucide.Globe, contentDescription = null, tint = Muted)
+                    Icon(Lucide.Globe, contentDescription = null, tint = panelLabelColor)
                     Column {
-                        Text("Store address", style = EasyPayTypography.caption, color = Muted)
+                        Text("Store address", style = EasyPayTypography.caption, color = panelLabelColor)
                         Text(storeAddress, style = EasyPayTypography.bodySM)
                     }
                 }
-                HorizontalDivider(color = HairlineSoft)
+                HorizontalDivider(color = if (darkTheme) ControlOutline else HairlineSoft)
                 Row(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
                     horizontalArrangement = Arrangement.spacedBy(EasyPaySpacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Connection", style = EasyPayTypography.bodySM, modifier = Modifier.weight(1f))
-                    BridgeStatusChip(status)
+                    BridgeStatusChip(status, darkTheme)
                 }
             }
         }
@@ -120,9 +133,14 @@ internal fun GlitchStoreInfoSheet(
 }
 
 @Composable
-private fun BridgeStatusChip(status: BridgeStatus) {
+private fun BridgeStatusChip(status: BridgeStatus, darkTheme: Boolean) {
     val (label, bg, fg, icon) = when (status) {
-        BridgeStatus.Initializing -> StatusVisuals("Connecting…", SurfaceCard, Muted, Lucide.Loader)
+        BridgeStatus.Initializing -> StatusVisuals(
+            "Connecting…",
+            if (darkTheme) SurfaceDarkElevated else SurfaceCard,
+            Muted,
+            Lucide.Loader
+        )
         BridgeStatus.Online -> StatusVisuals("Connected", Success.copy(alpha = 0.16f), Success, Lucide.Check)
         is BridgeStatus.Offline -> StatusVisuals(
             "Bridge offline",
@@ -131,11 +149,12 @@ private fun BridgeStatusChip(status: BridgeStatus) {
             Lucide.TriangleAlert
         )
     }
+    val contentColor = if (darkTheme) lerp(fg, Color.White, 0.65f) else fg
 
     Surface(
         shape = RoundedCornerShape(EasyPayRadius.pill),
         color = bg,
-        contentColor = fg
+        contentColor = contentColor
     ) {
         Row(
             modifier = Modifier.padding(horizontal = EasyPaySpacing.sm, vertical = EasyPaySpacing.xs),
@@ -145,13 +164,11 @@ private fun BridgeStatusChip(status: BridgeStatus) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = fg,
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = label,
-                style = EasyPayTypography.caption,
-                color = fg
+                style = EasyPayTypography.caption
             )
         }
     }

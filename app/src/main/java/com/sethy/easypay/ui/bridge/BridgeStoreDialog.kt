@@ -40,6 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
@@ -80,12 +82,14 @@ fun BridgeStoreDialog(
     val trustedStore = remember(isOfflineReview) {
         Uri.parse(if (isOfflineReview) BuildConfig.OFFLINE_REVIEW_STORE_URL else BuildConfig.GLITCH_HOST)
     }
+    var storeBackground by remember(trustedStore) { mutableStateOf(OverlayBackground) }
     val webView = rememberBridgeWebView(
         bridgeController = bridgeController,
         trustedStore = trustedStore,
         acceptThirdPartyCookies = !isOfflineReview,
         onLoaded = viewModel::onLoaded,
-        onError = viewModel::onLoadError
+        onError = viewModel::onLoadError,
+        onBackgroundChanged = { storeBackground = it }
     )
 
     fun exitStore() {
@@ -114,8 +118,13 @@ fun BridgeStoreDialog(
         else webView.postUrl(handle.consumeUrl, handle.postBody)
     }
 
-    FullScreenDialogSystemBars()
-    Column(modifier = modifier.fillMaxSize().background(OverlayBackground), horizontalAlignment = Alignment.CenterHorizontally) {
+    // Black and white have equal contrast at this background luminance.
+    val darkIcons = storeBackground.luminance() > 0.179f
+    FullScreenDialogSystemBars(darkIcons = darkIcons)
+    Column(
+        modifier = modifier.fillMaxSize().background(storeBackground),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         TopNav(
             title = "Glitch Store",
             showBackButton = true,
@@ -126,8 +135,9 @@ fun BridgeStoreDialog(
                     Icon(Lucide.X, contentDescription = "Close store")
                 }
             },
-            containerColor = OverlayBackground,
-            titleStyle = EasyPayTypography.titleLG
+            containerColor = storeBackground,
+            titleStyle = EasyPayTypography.titleLG,
+            contentColor = if (darkIcons) Color.Black else Color.White
         )
 
         Box(
@@ -192,6 +202,8 @@ fun BridgeStoreDialog(
         GlitchStoreInfoSheet(
             storeAddress = trustedStore.authority.orEmpty(),
             status = status,
+            backgroundColor = storeBackground,
+            darkForeground = darkIcons,
             onDismissRequest = { showInfo = false }
         )
     }
@@ -203,11 +215,16 @@ private fun rememberBridgeWebView(
     trustedStore: Uri,
     acceptThirdPartyCookies: Boolean,
     onLoaded: () -> Unit,
-    onError: (String) -> Unit
+    onError: (String) -> Unit,
+    onBackgroundChanged: (Color) -> Unit
 ): WebView {
     val context = LocalContext.current
     val onPageLoaded by rememberUpdatedState(onLoaded)
     val onLoadError by rememberUpdatedState(onError)
+    val onPageBackgroundChanged by rememberUpdatedState(onBackgroundChanged)
+    val toolbarTheme = remember(context, trustedStore) {
+        StoreToolbarTheme(trustedStore) { onPageBackgroundChanged(it) }
+    }
     val webView = remember(context, bridgeController, trustedStore, acceptThirdPartyCookies) {
         WebView(context).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -230,11 +247,13 @@ private fun rememberBridgeWebView(
                 }
 
                 override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                    toolbarTheme.disconnect()
                     bridgeController.onDocumentStarted()
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     onPageLoaded()
+                    if (view != null && url == view.url) toolbarTheme.observe(view)
                 }
 
                 override fun onReceivedError(
@@ -276,6 +295,7 @@ private fun rememberBridgeWebView(
     DisposableEffect(webView) {
         bridgeController.attach(webView)
         onDispose {
+            toolbarTheme.disconnect()
             bridgeController.detach()
             webView.destroy()
         }

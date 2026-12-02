@@ -15,13 +15,13 @@ internal fun fullScreenDialogProperties(title: String) = DialogProperties(
 )
 
 @Composable
-internal fun FullScreenDialogSystemBars() {
+internal fun FullScreenDialogSystemBars(darkIcons: Boolean = true) {
     val view = LocalView.current
     SideEffect {
         val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = darkIcons
+            isAppearanceLightNavigationBars = darkIcons
         }
     }
 }

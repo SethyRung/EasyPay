@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -96,13 +97,15 @@ internal fun WalletScreen(
 internal fun WalletPanel(
     modifier: Modifier = Modifier,
     textured: Boolean = false,
+    containerColor: Color = SurfaceCard,
+    contentColor: Color = Ink,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(EasyPayRadius.lg),
-        color = SurfaceCard,
-        contentColor = Ink
+        color = containerColor,
+        contentColor = contentColor
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()

@@ -18,11 +18,11 @@ internal val WalletSheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16
 internal val WalletSheetScrim = Color.Black.copy(alpha = 0.60f)
 
 @Composable
-internal fun WalletSheetHandle() {
+internal fun WalletSheetHandle(color: Color = Hairline) {
     Box(
         Modifier.padding(vertical = 8.dp)
             .size(width = 40.dp, height = 4.dp)
-            .background(Hairline, CircleShape)
+            .background(color, CircleShape)
             .semantics { contentDescription = "Drag handle" }
     )
 }

@@ -33,7 +33,8 @@ fun TopNav(
     modifier: Modifier = Modifier,
     containerColor: Color = Canvas,
     titleStyle: TextStyle = EasyPayTypography.pixelTitle,
-    backEnabled: Boolean = true
+    backEnabled: Boolean = true,
+    contentColor: Color = Ink
 ) {
     TopAppBar(
         title = {
@@ -55,7 +56,7 @@ fun TopNav(
                     Icon(
                         imageVector = Lucide.ArrowLeft,
                         contentDescription = "Back",
-                        tint = if (backEnabled) Ink else Muted
+                        tint = if (backEnabled) contentColor else Muted
                     )
                 }
             }
@@ -64,9 +65,9 @@ fun TopNav(
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = containerColor,
-            titleContentColor = Ink,
-            navigationIconContentColor = Ink,
-            actionIconContentColor = Ink
+            titleContentColor = contentColor,
+            navigationIconContentColor = contentColor,
+            actionIconContentColor = contentColor
         )
     )
 }
