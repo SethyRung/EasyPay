@@ -6,6 +6,7 @@ import com.sethy.easypay.data.api.WalletApi
 import com.sethy.easypay.data.auth.AuthSessionNotifier
 import com.sethy.easypay.data.dto.ApiResponse
 import com.sethy.easypay.data.dto.BillPaymentResponse
+import com.sethy.easypay.data.dto.BridgeIssueData
 import com.sethy.easypay.data.dto.CreateTransferDto
 import com.sethy.easypay.data.dto.SessionDto
 import com.sethy.easypay.data.dto.SessionResponse
@@ -16,6 +17,9 @@ import com.sethy.easypay.data.dto.TransactionsListResponse
 import com.sethy.easypay.data.dto.TransferReceiptDto
 import com.sethy.easypay.data.dto.UserDto
 import com.sethy.easypay.data.repository.BaseRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -278,5 +282,80 @@ class RemoteWalletDataSourceTest {
         val ex = result.exceptionOrNull()
         assertNotNull(ex)
         assertTrue("expected NetworkException, got ${ex!!::class.simpleName}", ex is BaseRepository.NetworkException)
+    }
+
+    // ─── issueBridgeTicket ──────────────────────────────────────────────────
+
+    @Test
+    fun `issueBridgeTicket returns ticket on SUCCESS envelope`() = runTest {
+        whenever(walletApi.bridgeIssue()).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "req-1", requestTime = 0L),
+                data = BridgeIssueData(ticket = "bridge-ticket-123")
+            )
+        )
+
+        val result = createDataSource().issueBridgeTicket()
+
+        assertTrue(result.isSuccess)
+        assertEquals("bridge-ticket-123", result.getOrNull())
+    }
+
+    @Test
+    fun `issueBridgeTicket returns ApiException with backend status message on failure`() = runTest {
+        whenever(walletApi.bridgeIssue()).thenReturn(
+            ApiResponse(
+                status = Status(code = "FORBIDDEN", message = "Bridge disabled for account", requestId = "req-2", requestTime = 0L),
+                data = null
+            )
+        )
+
+        val result = createDataSource().issueBridgeTicket()
+
+        assertTrue(result.isFailure)
+        val ex = result.exceptionOrNull() as BaseRepository.ApiException
+        assertEquals("FORBIDDEN", ex.code)
+        assertEquals("Bridge disabled for account", ex.message)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `issueBridgeTicket emits on AuthSessionNotifier and preserves message on UNAUTHORIZED`() = runTest {
+        whenever(walletApi.bridgeIssue()).thenReturn(
+            ApiResponse(
+                status = Status(code = "UNAUTHORIZED", message = "Token expired", requestId = "req-3", requestTime = 0L),
+                data = null
+            )
+        )
+
+        var emitted = false
+        val job = launch { notifier.events.collect { emitted = true } }
+        advanceUntilIdle()
+
+        val result = createDataSource().issueBridgeTicket()
+        advanceUntilIdle()
+
+        assertTrue(result.isFailure)
+        val ex = result.exceptionOrNull() as BaseRepository.ApiException
+        assertEquals("UNAUTHORIZED", ex.code)
+        assertEquals("Token expired", ex.message)
+        assertTrue("AuthSessionNotifier should emit on UNAUTHORIZED", emitted)
+        job.cancel()
+    }
+
+    @Test
+    fun `issueBridgeTicket fails when SUCCESS envelope has null data`() = runTest {
+        whenever(walletApi.bridgeIssue()).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "req-4", requestTime = 0L),
+                data = null
+            )
+        )
+
+        val result = createDataSource().issueBridgeTicket()
+
+        assertTrue(result.isFailure)
+        val ex = result.exceptionOrNull() as BaseRepository.ApiException
+        assertEquals("SUCCESS", ex.code)
     }
 }

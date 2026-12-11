@@ -184,6 +184,9 @@ class MockWalletDataSource @Inject constructor(
         return Result.success(Unit)
     }
 
+    override suspend fun issueBridgeTicket(): Result<String> =
+        Result.failure(UnsupportedOperationException("Bridge ticket is not used in offline review"))
+
     private fun generateNotifications(transactions: List<Transaction>): List<Notification> {
         return transactions.map { tx ->
             val title = if (tx.type == TransactionType.RECEIVED) "Payment received" else "Money sent"

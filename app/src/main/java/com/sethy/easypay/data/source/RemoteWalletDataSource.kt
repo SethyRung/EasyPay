@@ -101,4 +101,8 @@ class RemoteWalletDataSource @Inject constructor(
     }.mapCatching {
         if (!it.success) throw ApiException("Server did not mark the notification as read", ApiResponseCode.Error.value)
     }
+
+    override suspend fun issueBridgeTicket(): Result<String> = safeApiCall {
+        walletApi.bridgeIssue()
+    }.map { it.ticket }
 }

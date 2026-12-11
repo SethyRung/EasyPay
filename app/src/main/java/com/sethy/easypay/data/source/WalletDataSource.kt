@@ -43,4 +43,5 @@ interface WalletDataSource {
     suspend fun topUp(amount: Double, note: String?): Result<TopUp>
     suspend fun getNotifications(): Result<List<Notification>>
     suspend fun markNotificationRead(id: String): Result<Unit>
+    suspend fun issueBridgeTicket(): Result<String>
 }
