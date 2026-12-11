@@ -159,7 +159,7 @@ class BridgeControllerTest {
         val payBill: PayBillUseCase = mock()
         val topUp: TopUpUseCase = mock()
         val getBalance: GetBalanceUseCase = mock()
-        whenever(payBill(eq("glitch"), eq("order"), eq(24.99), eq("order"), any(), eq("order")))
+        whenever(payBill(eq("glitch-store"), eq("order"), eq(24.99), eq("order"), any(), eq("order")))
             .thenReturn(
                 Result.failure(
                     BaseRepository.ApiException(
@@ -198,7 +198,7 @@ class BridgeControllerTest {
 
         val requestIds = argumentCaptor<String>()
         verify(payBill, times(2)).invoke(
-            eq("glitch"), eq("order"), eq(24.99), eq("order"), requestIds.capture(), eq("order")
+            eq("glitch-store"), eq("order"), eq(24.99), eq("order"), requestIds.capture(), eq("order")
         )
         assertEquals(1, requestIds.allValues.distinct().size)
     }
@@ -206,7 +206,7 @@ class BridgeControllerTest {
     @Test
     fun unknown_outcome_remains_pending_without_resubmission() = runTest {
         val payBill: PayBillUseCase = mock()
-        whenever(payBill(eq("glitch"), eq("order"), eq(24.99), eq("order"), any(), eq("order")))
+        whenever(payBill(eq("glitch-store"), eq("order"), eq(24.99), eq("order"), any(), eq("order")))
             .thenReturn(Result.failure(BaseRepository.NetworkException("Disconnected")))
         val checkout = openCheckout(payBill = payBill)
 
@@ -218,7 +218,7 @@ class BridgeControllerTest {
         advanceUntilIdle()
 
         verify(payBill).invoke(
-            eq("glitch"),
+            eq("glitch-store"),
             eq("order"),
             eq(24.99),
             eq("order"),

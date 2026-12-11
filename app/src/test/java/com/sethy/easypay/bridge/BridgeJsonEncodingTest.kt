@@ -265,6 +265,33 @@ class BridgeJsonEncodingTest {
         assertEquals("ref-abc", request?.note)
     }
 
+    @Test
+    fun parsePaymentRequest_defaultsBillerCodeToGlitchStoreWhenMerchantMissing() {
+        val raw = JSONObject()
+            .put("externalReference", "ref-no-merchant")
+            .put("total", "5.00")
+            .put("currency", "USD")
+            .toString()
+
+        val request = BridgeController.parsePaymentRequest(raw)
+
+        assertEquals("glitch-store", request?.billerCode)
+    }
+
+    @Test
+    fun parsePaymentRequest_defaultsBillerCodeToGlitchStoreWhenMerchantCodeBlank() {
+        val raw = JSONObject()
+            .put("externalReference", "ref-blank-code")
+            .put("total", "5.00")
+            .put("currency", "USD")
+            .put("merchant", JSONObject().put("code", "   ").put("name", "Glitch"))
+            .toString()
+
+        val request = BridgeController.parsePaymentRequest(raw)
+
+        assertEquals("glitch-store", request?.billerCode)
+    }
+
     // --- round-trip: parse → encode ---
 
     @Test

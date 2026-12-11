@@ -346,6 +346,7 @@ class BridgeController @Inject constructor(
         const val CLOSE = "wallet.close"
 
         const val MAX_LOG_ENTRIES = 200
+        private const val DEFAULT_BILLER_CODE = "glitch-store"
 
         private val definitiveRejectionCodes = setOf(
             ApiResponseCode.Forbidden.value,
@@ -366,7 +367,8 @@ class BridgeController @Inject constructor(
                 val purchaseId = json.optString("purchaseId")
                 val merchant = json.optJSONObject("merchant")
                 val billerCode =
-                    merchant?.optString("code", "glitch")?.ifBlank { "glitch" } ?: "glitch"
+                    merchant?.optString("code", DEFAULT_BILLER_CODE)?.ifBlank { DEFAULT_BILLER_CODE }
+                        ?: DEFAULT_BILLER_CODE
                 val accountNumber = json.optString("accountNumber").ifBlank { orderGroupId }
                 val amountMajor = json.optString("total").toDoubleOrNull()
                     ?.takeIf { it.isFinite() && it > 0 } ?: return@runCatching null
