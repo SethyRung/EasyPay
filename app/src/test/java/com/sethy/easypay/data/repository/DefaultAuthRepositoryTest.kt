@@ -168,4 +168,19 @@ class DefaultAuthRepositoryTest {
 
         assertFalse(result)
     }
+
+    // ─── refreshSession ──────────────────────────────────────────────────────
+
+    @Test
+    fun `refreshSession updates walletDataSource current user on success`() = runTest(testDispatcher) {
+        Dispatchers.setMain(testDispatcher)
+        whenever(authDataSource.getSession()).thenReturn(Result.success(testUser))
+
+        val repo = createRepository()
+        val result = repo.refreshSession()
+
+        assertTrue(result.isSuccess)
+        assertEquals(testUser, result.getOrNull())
+        verify(walletDataSource).setCurrentUser(testUser)
+    }
 }

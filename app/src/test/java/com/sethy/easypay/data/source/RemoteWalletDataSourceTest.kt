@@ -16,6 +16,8 @@ import com.sethy.easypay.data.dto.TransactionResponse
 import com.sethy.easypay.data.dto.TransactionsListResponse
 import com.sethy.easypay.data.dto.TransferReceiptDto
 import com.sethy.easypay.data.dto.UserDto
+import com.sethy.easypay.data.model.TransactionType
+import com.sethy.easypay.data.model.User
 import com.sethy.easypay.data.repository.BaseRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -169,6 +171,117 @@ class RemoteWalletDataSourceTest {
         assertEquals(25.0, transaction.amount, 0.0)
         assertEquals(200L, transaction.feeMinor)
         assertEquals("", transaction.recipientName)
+    }
+
+    @Test
+    fun `getTransfer maps RECEIVED when setCurrentUser is recipient`() = runTest {
+        val receipt = TransferReceiptDto(
+            id = "tr-10",
+            senderUserId = "u-1",
+            recipientUserId = "u-2",
+            amountMinor = 2500,
+            amount = 25.0,
+            feeMinor = 200,
+            fee = 2.0,
+            totalDebitMinor = 2700,
+            totalDebit = 27.0,
+            status = "completed",
+            idempotencyKey = "uuid",
+            note = null,
+            createdAt = "2026-07-16T10:00:00Z",
+            senderBalanceBeforeMinor = 100000,
+            senderBalanceAfterMinor = 97300,
+            recipientBalanceBeforeMinor = 0,
+            recipientBalanceAfterMinor = 2500
+        )
+        whenever(walletApi.getTransfer("tr-10")).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "r", requestTime = 0L),
+                data = receipt
+            )
+        )
+
+        val ds = createDataSource()
+        ds.setCurrentUser(User(id = "u-2", name = "Bob", email = "bob@example.com"))
+        val transaction = ds.getTransfer("tr-10").getOrThrow()
+
+        assertEquals(TransactionType.RECEIVED, transaction.type)
+    }
+
+    @Test
+    fun `getTransfer fetches current user when uncached and maps RECEIVED for recipient`() = runTest {
+        val userDto = UserDto(id = "u-2", email = "bob@example.com", name = "Bob", phone = "+1234567890")
+        val session = SessionDto(id = "s-1", userId = "u-2", token = "tok", expiresAt = "2099-01-01T00:00:00Z")
+        whenever(authApi.getSession()).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "r", requestTime = 0L),
+                data = SessionResponse(user = userDto, session = session)
+            )
+        )
+        val receipt = TransferReceiptDto(
+            id = "tr-11",
+            senderUserId = "u-1",
+            recipientUserId = "u-2",
+            amountMinor = 2500,
+            amount = 25.0,
+            feeMinor = 0,
+            fee = 0.0,
+            totalDebitMinor = 2500,
+            totalDebit = 25.0,
+            status = "completed",
+            idempotencyKey = "uuid",
+            note = null,
+            createdAt = "2026-07-16T10:00:00Z",
+            senderBalanceBeforeMinor = 100000,
+            senderBalanceAfterMinor = 97500,
+            recipientBalanceBeforeMinor = 0,
+            recipientBalanceAfterMinor = 2500
+        )
+        whenever(walletApi.getTransfer("tr-11")).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "r", requestTime = 0L),
+                data = receipt
+            )
+        )
+
+        val transaction = createDataSource().getTransfer("tr-11").getOrThrow()
+
+        assertEquals(TransactionType.RECEIVED, transaction.type)
+    }
+
+    @Test
+    fun `getTransfer maps SENT when setCurrentUser is sender`() = runTest {
+        val receipt = TransferReceiptDto(
+            id = "tr-12",
+            senderUserId = "u-1",
+            recipientUserId = "u-2",
+            amountMinor = 2500,
+            amount = 25.0,
+            feeMinor = 0,
+            fee = 0.0,
+            totalDebitMinor = 2500,
+            totalDebit = 25.0,
+            status = "completed",
+            idempotencyKey = "uuid",
+            note = null,
+            createdAt = "2026-07-16T10:00:00Z",
+            senderBalanceBeforeMinor = 100000,
+            senderBalanceAfterMinor = 97500,
+            recipientBalanceBeforeMinor = 0,
+            recipientBalanceAfterMinor = 2500
+        )
+        whenever(walletApi.getTransfer("tr-12")).thenReturn(
+            ApiResponse(
+                status = Status(code = "SUCCESS", message = "ok", requestId = "r", requestTime = 0L),
+                data = receipt
+            )
+        )
+
+        val ds = createDataSource()
+        ds.setCurrentUser(User(id = "u-1", name = "Alice", email = "alice@example.com"))
+        val transaction = ds.getTransfer("tr-12").getOrThrow()
+
+        assertEquals(TransactionType.SENT, transaction.type)
     }
 
     // ─── payBill ────────────────────────────────────────────────────────────

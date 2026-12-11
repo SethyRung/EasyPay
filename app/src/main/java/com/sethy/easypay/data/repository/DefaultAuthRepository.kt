@@ -53,7 +53,8 @@ class DefaultAuthRepository @Inject constructor(
         return tokenManager.getAccessToken() != null
     }
 
-    override suspend fun refreshSession(): Result<User> = authDataSource.getSession()
+    override suspend fun refreshSession(): Result<User> =
+        authDataSource.getSession().onSuccess { walletDataSource.get().setCurrentUser(it) }
 
     private suspend fun saveTokens(result: com.sethy.easypay.data.source.AuthResult) {
         tokenManager.saveTokens(result.accessToken)

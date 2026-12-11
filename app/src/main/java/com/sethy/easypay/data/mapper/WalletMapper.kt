@@ -29,18 +29,23 @@ fun TransactionResponse.toTransaction(): Transaction = Transaction(
     status = TransactionStatus.COMPLETED
 )
 
-fun TransferReceiptDto.toTransaction(): Transaction = Transaction(
-    id = id,
-    recipientName = "",
-    amount = amount,
-    type = TransactionType.SENT,
-    timestamp = parseDateToMillis(createdAt),
-    avatarUrl = null,
-    description = note ?: "Transfer $id",
-    status = TransactionStatus.COMPLETED,
-    feeMinor = feeMinor,
-    totalDebitMinor = totalDebitMinor
-)
+fun TransferReceiptDto.toTransaction(currentUserId: String? = null): Transaction {
+    val isReceived = currentUserId != null &&
+        recipientUserId == currentUserId &&
+        senderUserId != currentUserId
+    return Transaction(
+        id = id,
+        recipientName = "",
+        amount = amount,
+        type = if (isReceived) TransactionType.RECEIVED else TransactionType.SENT,
+        timestamp = parseDateToMillis(createdAt),
+        avatarUrl = null,
+        description = note ?: "Transfer $id",
+        status = parseTransferStatus(status),
+        feeMinor = feeMinor,
+        totalDebitMinor = totalDebitMinor
+    )
+}
 
 fun NotificationResponse.toNotification(): Notification = Notification(
     id = id,
@@ -66,6 +71,12 @@ fun TopUpResponse.toTopUp(): TopUp = TopUp(
     balanceAfterMinor = balanceAfterMinor,
     amountMinor = amountMinor
 )
+
+private fun parseTransferStatus(status: String): TransactionStatus = when (status.uppercase()) {
+    "PENDING" -> TransactionStatus.PENDING
+    "FAILED" -> TransactionStatus.FAILED
+    else -> TransactionStatus.COMPLETED
+}
 
 private fun parseDateToMillis(dateString: String): Long {
     return try {

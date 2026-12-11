@@ -30,13 +30,16 @@ class RemoteWalletDataSource @Inject constructor(
     authSessionNotifier: AuthSessionNotifier
 ) : BaseRepository(authSessionNotifier), WalletDataSource {
 
+    @Volatile
+    private var currentUserId: String? = null
+
     override fun setCurrentUser(user: User) {
-        // Backend owns user state; no client-side cache to update.
+        currentUserId = user.id
     }
 
     override suspend fun getUser(): Result<User> = safeApiCall {
         authApi.getSession().requireSession()
-    }.map { it.user.toUser() }
+    }.map { it.user.toUser() }.onSuccess { currentUserId = it.id }
 
     override suspend fun getBalance(): Result<Double> = safeApiCall {
         walletApi.getBalance()
@@ -50,7 +53,10 @@ class RemoteWalletDataSource @Inject constructor(
 
     override suspend fun getTransfer(id: String): Result<Transaction> = safeApiCall {
         walletApi.getTransfer(id)
-    }.map { it.toTransaction() }
+    }.map { receipt ->
+        val userId = currentUserId ?: getUser().getOrNull()?.id
+        receipt.toTransaction(currentUserId = userId)
+    }
 
     override suspend fun getTransferFeeMinor(): Result<Long> = safeApiCall {
         walletApi.getTransferFee()
